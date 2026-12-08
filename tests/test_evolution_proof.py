@@ -3,12 +3,19 @@ import tempfile
 import unittest
 
 from evoagent.evolution_proof import (
+    DEFAULT_PROMPT_DATASET,
     generate_prompt_evolution_cases,
     run_prompt_evolution_proof,
     write_jsonl,
 )
 
 
+# The 130-case prompt-evolution corpus is not distributed with this project,
+# so the replay proof can only run when the file has been provided locally.
+@unittest.skipUnless(
+    os.path.exists(DEFAULT_PROMPT_DATASET),
+    "prompt-evolution corpus not available: %s" % DEFAULT_PROMPT_DATASET,
+)
 class PromptEvolutionProofTests(unittest.TestCase):
     def test_feedback_evolution_improves_repository_disjoint_holdout(self):
         cases = generate_prompt_evolution_cases()

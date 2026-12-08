@@ -1,0 +1,52 @@
+[
+  {
+    "model": "mlp (5 seeds)",
+    "accuracy": 0.5,
+    "accuracy_sd": 0.0,
+    "auroc": 0.49822222222222223,
+    "auroc_sd": 0.0042513614377131005,
+    "risky_recall": 0.0,
+    "risky_recall_sd": 0.0,
+    "share_flagged": 0.0,
+    "share_flagged_sd": 0.0
+  },
+  {
+    "model": "mlp, shuffled labels (5 seeds)",
+    "accuracy": 0.5066666666666666,
+    "accuracy_sd": 0.008164965809277286,
+    "auroc": 0.5415555555555555,
+    "auroc_sd": 0.05173818228516384,
+    "risky_recall": 0.3333333333333333,
+    "risky_recall_sd": 0.4115013163202924,
+    "share_flagged": 0.32666666666666666,
+    "share_flagged_sd": 0.41158231254513356
+  },
+  {
+    "model": "logistic regression",
+    "accuracy": 0.5,
+    "auroc": 0.5066666666666666,
+    "risky_recall": 0.0,
+    "share_flagged": 0.0
+  },
+  {
+    "model": "always 'risky'",
+    "accuracy": 0.5,
+    "auroc": 0.5,
+    "risky_recall": 1.0,
+    "share_flagged": 1.0
+  },
+  {
+    "model": "mlp, 5-fold CV inside easy set",
+    "accuracy": 0.43,
+    "auroc": 0.9541666666666665,
+    "risky_recall": 0.95,
+    "share_flagged": 0.93
+  },
+  {
+    "model": "mlp, 5-fold CV inside hard set",
+    "accuracy": 0.2833333333333333,
+    "auroc": 0.26888888888888884,
+    "risky_recall": 0.3333333333333333,
+    "share_flagged": 0.55
+  }
+]

@@ -271,73 +271,74 @@ def render_markdown(report: Dict[str, Any]) -> str:
         )
 
     lines = [
-        "# EvoAgent 提示词版本进化回放证明",
+        "# EvoAgent prompt-version evolution replay proof",
         "",
-        "## 结论",
+        "## Conclusion",
         "",
-        "- 进化决策：`%s`" % report["evolution_run"]["decision"],
-        "- 数值门禁：`%s`" % (
+        "- Evolution decision: `%s`" % report["evolution_run"]["decision"],
+        "- Quantitative gate: `%s`" % (
             "PASS" if report["release_gate"]["quantitative_passed"] else "FAIL"
         ),
-        "- 生产来源门禁：`%s`" % (
+        "- Production data-provenance gate: `%s`" % (
             "PASS" if report["release_gate"]["production_data_provenance_passed"] else "FAIL"
         ),
-        "- 生产激活：`%s`" % (
+        "- Production activation: `%s`" % (
             "ALLOWED" if report["release_gate"]["production_activation_allowed"] else "BLOCKED"
         ),
         "",
-        "> 本报告证明受控离线环境中的行为版本进化，不证明外部 LLM 权重提升，"
-        "也不代表真实 GitHub PR 的生产效果。",
+        "> This report shows behavior-version evolution in a controlled offline setting. "
+        "It does not show that an external LLM improved, nor does it represent production "
+        "results on real GitHub PRs.",
         "",
-        "## 数据与反馈",
+        "## Data and feedback",
         "",
-        "- 样本：%s（Validation %s / Holdout %s）" % (
+        "- Cases: %s (Validation %s / Holdout %s)" % (
             report["dataset"]["cases"], report["dataset"]["validation_cases"],
             report["dataset"]["holdout_cases"],
         ),
-        "- 仓库：%s" % report["dataset"]["repositories"],
-        "- 来源：`%s`" % ", ".join(report["dataset"]["source_kinds"]),
-        "- Validation 漏报反馈：%s" % report["feedback"]["missed_findings"],
-        "- 自动学习规则：`%s`" % "`, `".join(report["feedback"]["learned_rule_ids"]),
+        "- Repositories: %s" % report["dataset"]["repositories"],
+        "- Sources: `%s`" % ", ".join(report["dataset"]["source_kinds"]),
+        "- Missed-finding feedback on Validation: %s" % report["feedback"]["missed_findings"],
+        "- Automatically learned rules: `%s`" % "`, `".join(report["feedback"]["learned_rule_ids"]),
         "",
-        "## Validation 回放",
+        "## Validation replay",
         "",
-        "| 指标 | Prompt v1 | Prompt v2 | 变化 |",
+        "| Metric | Prompt v1 | Prompt v2 | Change |",
         "|---|---:|---:|---:|",
         row("Precision", "precision", report["validation"]),
         row("Recall", "recall", report["validation"]),
         row("F1", "f1", report["validation"]),
-        row("高风险召回率", "high_severity_recall", report["validation"]),
-        row("干净样本准确率", "clean_accuracy", report["validation"]),
-        row("综合得分", "score", report["validation"]),
+        row("High-risk recall", "high_severity_recall", report["validation"]),
+        row("Clean-case accuracy", "clean_accuracy", report["validation"]),
+        row("Overall score", "score", report["validation"]),
         "",
-        "## Holdout 回放",
+        "## Holdout replay",
         "",
-        "| 指标 | Prompt v1 | Prompt v2 | 变化 |",
+        "| Metric | Prompt v1 | Prompt v2 | Change |",
         "|---|---:|---:|---:|",
         row("Precision", "precision", report["holdout"]),
         row("Recall", "recall", report["holdout"]),
         row("F1", "f1", report["holdout"]),
-        row("高风险召回率", "high_severity_recall", report["holdout"]),
-        row("干净样本准确率", "clean_accuracy", report["holdout"]),
-        row("综合得分", "score", report["holdout"]),
+        row("High-risk recall", "high_severity_recall", report["holdout"]),
+        row("Clean-case accuracy", "clean_accuracy", report["holdout"]),
+        row("Overall score", "score", report["holdout"]),
         "",
-        "## 审计证据",
+        "## Audit evidence",
         "",
-        "- Evolution run：`%s`" % report["evolution_run"]["run_id"],
-        "- 原因：%s" % report["evolution_run"]["reason"],
+        "- Evolution run: `%s`" % report["evolution_run"]["run_id"],
+        "- Reason: %s" % report["evolution_run"]["reason"],
     ]
     for version in report["versions"]:
         lines.append(
-            "- Prompt v%s：active=`%s`，parent=`%s`，SHA-256=`%s`" % (
+            "- Prompt v%s: active=`%s`, parent=`%s`, SHA-256=`%s`" % (
                 version["version"], str(version["active"]).lower(),
                 version["parent_version"], version["prompt_sha256"],
             )
         )
     lines.extend([
-        "- 完整数据集指纹：`%s`" % report["dataset"]["sha256"],
-        "- Validation 数据指纹：`%s`" % report["dataset"]["validation_sha256"],
-        "- Holdout 数据指纹：`%s`" % report["dataset"]["holdout_sha256"],
+        "- Full dataset fingerprint: `%s`" % report["dataset"]["sha256"],
+        "- Validation data fingerprint: `%s`" % report["dataset"]["validation_sha256"],
+        "- Holdout data fingerprint: `%s`" % report["dataset"]["holdout_sha256"],
         "",
     ])
     return "\n".join(lines)

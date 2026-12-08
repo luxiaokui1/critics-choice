@@ -1,299 +1,421 @@
-# EvoAgent PR Reviewer
+# Critic's Choice: does a Critic agent make an LLM code reviewer better?
 
-- 审查统一 diff，输出结构化问题、修复建议和测试建议
-- GitHub `pull_request` webhook（`opened`、`reopened`、`synchronize`）
-- `agentic` 运行模式：Lead、Security、Correctness/Reliability、Critic 多 Agent 协作
-- SQLite 保存任务状态、执行轨迹和最终报告
-- JSON API 与 Markdown 报告
-- webhook HMAC-SHA256 签名校验，以及可选的 GitHub PR 评论回写
-- Web 管理台、任务 Dashboard 与 Prometheus 指标
-- 普通任务采用固定单轮多 Agent 协作（Lead 2 次、双 Worker 各 1 次、Critic 1 次，共 5 次 LLM 调用）；高风险任务最多允许一轮 Worker 返工
-- LLM unified patch、AST/CST、沙箱前后测试对比与仅 Draft PR 的修复闭环
-- PostgreSQL、Redis 生产模式
-- 失败案例回流、提示词评测、版本激活与回滚
-- 自研 Agent Runtime、持久化 checkpoint、执行预算与任务断点续跑
-- 带 Tool Registry、参数 Schema 校验和结构化 Observation 的 Agent Loop
-- 确认反馈的租户/仓库隔离记忆、检索与过期清理
-- Redis Streams ACK、Worker 租约、指数退避重试和死信队列
-- Webhook delivery 幂等、重放时间窗与评论 upsert
-- 用户登录、RBAC、租户/仓库隔离和不可变管理审计
-- 动态 Skill manifest 校验、签名校验和隔离进程沙箱
-- 自动修复后的编译/测试门禁、灰度发布与影子流量
-- OpenTelemetry Trace、Prometheus 指标和持久化告警
+CSYE 7380 final project (Northeastern University), team "Critic's Choice" (solo).
 
-## 快速开始
+Critic's Choice takes an existing multi-agent pull-request reviewer (EvoAgent, see
+[Attribution](#attribution)) and tests its central claim with real language models.
+EvoAgent reviews a unified `git diff` with a Lead agent, two worker agents (Security,
+Correctness/Reliability) and a Critic agent that challenges every finding before it is
+reported. Its tutorial reports that this design raises F1 from 81.4% to 92.5% over
+simpler configurations. Those numbers come from
+`evoagent/evaluation_experiments.py::ControlledExperimentClient`, whose docstring reads
+*"Deterministic orchestration client; it is explicitly not an LLM"*. In other words, the
+published comparison never called a model. This project re-runs the comparison with real
+LLMs, adds harder test cases and controls, and exposes the reviewer as an MCP server.
 
-项目使用 Python 3.11。先安装锁定范围内的运行依赖，并在同一个 PowerShell 窗口中配置本地管理员：
+**Research question.** On the same labelled PR diffs, with the same model and the same
+budget, does a multi-agent reviewer with a Critic find more real bugs and raise fewer false
+alarms than a single LLM call, and at what token cost?
 
-```powershell
-python -m pip install -r requirements.txt
+---
 
-$bytes = New-Object byte[] 32
-[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
-$env:EVOAGENT_AUTH_REQUIRED = 'true'
-$env:EVOAGENT_AUTH_SECRET = [Convert]::ToBase64String($bytes)
-$env:EVOAGENT_BOOTSTRAP_ADMIN_USERNAME = 'admin'
-$env:EVOAGENT_BOOTSTRAP_ADMIN_PASSWORD = '<替换为至少 10 个字符的密码>'
+## Contents
 
-python -m evoagent
+1. [What is in this repository](#what-is-in-this-repository)
+2. [Setup](#setup)
+3. [Quick demo (no API key)](#quick-demo-no-api-key)
+4. [Models and API keys](#models-and-api-keys)
+5. [Reproducing the experiments](#reproducing-the-experiments)
+6. [Data sources](#data-sources)
+7. [Results](#results)
+8. [Course concept map](#course-concept-map)
+9. [EvoAgent web console](#evoagent-web-console)
+10. [Attribution](#attribution)
+
+---
+
+## What is in this repository
+
+### The base system (third-party code)
+
+Everything under `evoagent/`, `web/`, `skills/`, `tests/`, the `Dockerfile`,
+`docker-compose.yml`, `.env.example` and the scripts not listed below come from the
+EvoAgent tutorial. The first git commit of this repository is that code, unmodified, so
+`git diff <first-commit>` shows exactly what this project changed.
+
+Review configurations ("arms") defined in `evoagent/evaluation_v2.py`:
+
+| arm | what runs | LLM calls per case |
+|---|---|---|
+| `single-llm` | one LLM call, no rules, no Critic | 1 |
+| `single-llm-scanner` | one LLM call plus the deterministic rule scanners | 1 |
+| `multi-llm-no-critic` | Lead + Security + Correctness/Reliability agents, scanners, no Critic | several |
+| `full-agentic` | as above plus the Critic agent | several (5 or more) |
+
+### What this project adds
+
+| file | what it does |
+|---|---|
+| `scripts/run_real_llm_benchmark.py` | Runs every arm against a real model through any OpenAI-compatible endpoint. Arms: `single-llm`, `single-llm-scanner`, `single-llm-rag`, `single-llm-vote5`, `multi-llm-no-critic`, `full-agentic`. Writes one progress line per case, so an interrupted run (rate limit, Colab disconnect) resumes where it stopped. |
+| `evoagent/course_extensions.py` | Two new arms. `single-llm-rag`: the `skills/*/SKILL.md` review checklists are split into sections, embedded (`gemini-embedding-001`, cached on disk), and the most similar sections are retrieved into the single reviewer's prompt. `single-llm-vote5`: self-consistency, the single reviewer is sampled 5 times at temperature 0.7 and a finding is kept only if a majority report it. |
+| `scripts/make_hard_set.py` | Generates `evaluation_data/pr_diff_hard_60.jsonl`: 60 harder cases (30 with one bug, 30 clean) using the same 21 bug types, hidden among 15-30 benign added lines in a realistic module. Clean cases contain a safe look-alike (parameterised SQL, secret read from the environment, ...) that tempts false alarms. Deterministic (seed 7380). |
+| `scripts/analyze_results.py` | Strict matching (file, line within 2, and CWE must match) and lenient matching (file and line only), 95% bootstrap confidence intervals over cases, paired bootstrap of each arm minus `single-llm`, false-alarm rate on clean cases, tokens per case, a `rules-only` baseline, and a shuffled-label control that must drop to about zero if the scoring is sound. |
+| `scripts/train_triage_mlp.py` | A small PyTorch MLP (Linear/ReLU layers, `BCEWithLogitsLoss`, Adam) on embeddings of the added lines, asking whether a cheap model can decide which diffs deserve the expensive multi-agent review. Trained on the easy set, tested on the hard set, with a logistic-regression baseline, a shuffled-label control and grouped 5-fold cross-validation. |
+| `mcp_server.py` | MCP server exposing three tools: `review_diff(diff, mode)` with modes `rules` (no LLM), `single` and `agentic`; `list_review_skills()`; `read_review_skill(name)`. Follows the course MCP lecture pattern (`from mcp.server.mcpserver import MCPServer`, `@mcp.tool()`). |
+| `scripts/mcp_client_demo.py` | MCP client that starts the server over stdio, performs the handshake, lists the tools and calls them on a demo diff. |
+| `colab/setup_and_run.sh` | Serves an open model with vLLM on a Colab GPU (default `Qwen/Qwen2.5-14B-Instruct-AWQ`) and launches every arm on both datasets against it. |
+| `requirements-experiments.txt` | Pinned extra dependencies for the files above. |
+
+Changes to the original code (all marked with comments in the source):
+
+* `evoagent/llm.py`: retries HTTP 429/5xx and network errors with exponential backoff,
+  building a fresh `urllib.request.Request` on each attempt (re-sending the same object
+  makes Google's front end answer HTTP 400); accepts a bare JSON array of findings as
+  `{"findings": [...]}`; sampling temperature is configurable (default 0).
+* `evoagent/agentic_core.py`: a malformed agent action is fed back to the model once as an
+  error observation instead of failing the whole review.
+* `evoagent/evaluation_harness.py`: each case result also records the predictions and the
+  token/call usage, so the analysis can rescore and cost every case.
+
+### Layout
+
+```text
+evoagent/              reviewer, agents, web console, evaluation code (base system + changes above)
+evoagent/course_extensions.py   RAG and self-consistency arms (new)
+mcp_server.py          MCP server (new)
+scripts/               benchmark, analysis, MLP, hard-set generator (new) + original experiment scripts
+colab/                 vLLM serving + benchmark launcher for Colab (new)
+evaluation_data/       pr_diff_100.jsonl (tutorial), pr_diff_hard_60.jsonl (generated here)
+skills/                9 review checklists (SKILL.md) used by the agents and by the RAG arm
+web/                   web console front end
+tests/                 unit tests
+output/                benchmark outputs, embedding cache, MLP results
+docs/DEMO.md           3-minute live-demo script
 ```
 
-不要直接使用示例占位符作为密码或密钥。环境变量只对当前 PowerShell 及其子进程生效；修改配置后需要停止并重新启动 EvoAgent。服务可以在未配置模型时启动并提供健康检查，但提交审查前必须按下方“模型配置”章节配置模型。
+---
 
-Bootstrap 管理员只在用户名尚不存在时创建；已有同名用户的密码不会在重启时被覆盖。
+## Setup
 
-服务默认监听 `127.0.0.1:8080`。启动后打开 `http://127.0.0.1:8080/`，前端会在业务 API 返回未授权状态后显示登录层。登录状态保存在当前浏览器的 `localStorage` 中；需要重新登录时可以点击退出，或清除站点数据。
+Requires Python 3.11 (tested with 3.11.15 on Linux).
 
-API 调用需要先登录并携带 Bearer Token：
-
-```powershell
-$session = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8080/v1/auth/login `
-  -ContentType 'application/json' `
-  -Body (@{username='admin'; password='<你的密码>'} | ConvertTo-Json)
-$headers = @{Authorization="Bearer $($session.access_token)"}
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8080/v1/reviews `
-  -Headers $headers `
-  -ContentType 'application/json' `
-  -Body (@{
-    repository = 'demo/api'
-    pull_request = 12
-    mode = 'agentic'
-    diff = "diff --git a/app.py b/app.py`n--- a/app.py`n+++ b/app.py`n@@ -1 +1,2 @@`n+password = 'secret'`n+eval(user_input)"
-  } | ConvertTo-Json)
+```bash
+git clone <this-repository> critics-choice
+cd critics-choice
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt               # web console and reviewer only
+python -m pip install -r requirements-experiments.txt   # + MCP, numpy, scikit-learn, torch (CPU), matplotlib
 ```
 
-查询任务：
+`requirements.txt` holds the original runtime dependencies with pinned versions.
+`requirements-experiments.txt` includes it and adds `mcp`, `numpy`, `scikit-learn`,
+`torch` and `matplotlib`; it uses the PyTorch CPU wheel index so no CUDA build is
+downloaded. PostgreSQL and Redis are optional: without `EVOAGENT_DATABASE_URL` and
+`EVOAGENT_REDIS_URL` the system uses SQLite and an in-process queue.
 
-```powershell
-Invoke-RestMethod -Headers $headers http://127.0.0.1:8080/v1/tasks/<task-id>
-Invoke-WebRequest -Headers $headers http://127.0.0.1:8080/v1/tasks/<task-id>/report
-```
+Run the unit tests:
 
-运行测试：
-
-```powershell
+```bash
 python -m unittest discover -s tests -v
 ```
 
-## 模型配置
+---
 
-DeepSeek 官方 API（按 Token 计费）：
+## Quick demo (no API key)
 
-```powershell
-$env:EVOAGENT_LLM_PROVIDER = 'deepseek'
-$env:EVOAGENT_DEEPSEEK_API_KEY = '<deepseek-api-key>'
-python -m evoagent
+The MCP client starts the MCP server, lists its tools and reviews a small diff that adds a
+SQL query built by string concatenation and a hard-coded API key, using the rule-only mode:
+
+```bash
+python scripts/mcp_client_demo.py rules
 ```
 
-通过 OpenRouter 使用有速率限制、可用性可能变化的 DeepSeek 免费模型：
-
-```powershell
-$env:EVOAGENT_LLM_PROVIDER = 'openrouter-deepseek-free'
-$env:EVOAGENT_OPENROUTER_API_KEY = '<openrouter-api-key>'
-python -m evoagent
-```
-
-如果指定的免费 DeepSeek 版本下线，可将 `EVOAGENT_LLM_MODEL` 改为 OpenRouter 当前提供的其他 `:free` 模型，或把 Provider 改为 `openrouter-free` 让免费路由自动选择可用模型。
-
-任意其他 OpenAI Chat Completions 兼容端点使用 `custom`：
-
-```powershell
-$env:EVOAGENT_LLM_PROVIDER = 'custom'
-$env:EVOAGENT_LLM_BASE_URL = 'https://example.com/v1'
-$env:EVOAGENT_LLM_API_KEY = '<token>'
-$env:EVOAGENT_LLM_MODEL = '<model-name>'
-```
-
-密钥只通过环境变量读取，不要提交到仓库。
-
-项目启动时会自动读取项目根目录的 `.env`，也兼容 `evoagent/.env`；系统环境变量优先于 `.env` 文件。推荐将以下内容写入根目录 `.env`（该文件已被 `.gitignore` 忽略）：
-
-```env
-EVOAGENT_LLM_PROVIDER=deepseek
-EVOAGENT_DEEPSEEK_API_KEY=你的真实APIKey
-```
-
-## GitHub Webhook
-
-项目使用“GitHub 仓库 Webhook + 公网转发 + fine-grained PAT”接收 PR 事件，不需要创建或安装 GitHub App：
+Expected output:
 
 ```text
-GitHub Pull request 事件
-        │
-        ▼
-https://<公网域名>/webhooks/github
-        │  公网转发
-        ▼
-http://127.0.0.1:8080/webhooks/github
-        │
-        ▼
-EvoAgent 创建异步审查任务
+tool: review_diff
+tool: list_review_skills
+tool: read_review_skill
+
+api-compatibility — Review public API, CLI, configuration, event, and schema changes for backward-compatibility breaks. Use when a change modifies request or response fields, defaults, endpoints, command options, serialized data, or integration contracts. ...
+
+1 issue(s) found (mode=rules):
+
+1. [high] Possible hardcoded credential — app/db.py:3
+   CWE: CWE-798
+   evidence: api_key = "sk-live-1234567890"
+   fix: Read it from a secrets manager or an environment variable, and rotate the committed credential immediately.
 ```
 
-### 1. 配置 EvoAgent
+The pattern rules catch the secret but miss the SQL injection, because the query is built
+in a variable before it reaches `execute()`. With a key set,
+`python scripts/mcp_client_demo.py single` and `... agentic` run the same diff through one
+LLM call and through the full Lead/Workers/Critic pipeline. See `docs/DEMO.md` for the
+presentation walkthrough.
 
-先生成一个 Webhook Secret，并根据需要配置 GitHub fine-grained personal access token：
+To use the server from any MCP client, register the command
+`python /absolute/path/to/mcp_server.py` (stdio transport) and pass `GEMINI_API_KEY` in
+its environment.
 
-```powershell
-$webhookBytes = New-Object byte[] 32
-[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($webhookBytes)
-$env:EVOAGENT_GITHUB_WEBHOOK_SECRET = [Convert]::ToBase64String($webhookBytes)
+---
 
-# 私有仓库、PR 评论回写或自动修复需要；只审查公开仓库且不回写时可以不配置。
-$env:EVOAGENT_GITHUB_TOKEN = '<GitHub fine-grained PAT>'
+## Models and API keys
 
-# 默认关闭。设为 true 后，审查完成时更新或创建 PR 评论。
-$env:EVOAGENT_AUTO_POST_REVIEW = 'true'
+Keys are read only from environment variables and are never stored in the repository
+(`.env` is git-ignored).
 
+**Gemini (hosted).** Google's OpenAI-compatible endpoint
+`https://generativelanguage.googleapis.com/v1beta/openai`, default model
+`gemini-3.5-flash-lite`, key in `GEMINI_API_KEY`. The same key is used for
+`gemini-embedding-001` embeddings (RAG arm and MLP). The free tier allows 500 requests per
+day for `gemini-3.5-flash-lite`, which is not enough for the full benchmark: the six arms
+together need about 17 or more chat requests per case (1 + 1 + 1 + 5 + several + several),
+i.e. thousands of requests for the 160 cases. Runs resume from their progress files, so a
+run can be continued after the quota resets, or a paid key can be used.
+
+```bash
+export GEMINI_API_KEY=...        # never commit it
+```
+
+**Open models (vLLM).** Any model served by vLLM's OpenAI-compatible server works through
+`--base-url` and `--api-key-env`. `colab/setup_and_run.sh` serves
+`Qwen/Qwen2.5-14B-Instruct-AWQ` on a Colab GPU (see below).
+
+`mcp_server.py` uses Gemini; `CRITICS_CHOICE_MODEL` overrides the model name.
+
+---
+
+## Reproducing the experiments
+
+All commands run from the repository root with the virtual environment active.
+
+**1. Hard test set** (already committed; regenerating gives a byte-identical file):
+
+```bash
+python scripts/make_hard_set.py --out evaluation_data/pr_diff_hard_60.jsonl
+```
+
+**2a. Benchmark with Gemini** (one directory per model and dataset):
+
+```bash
+ARMS=single-llm,single-llm-scanner,single-llm-rag,single-llm-vote5,multi-llm-no-critic,full-agentic
+python scripts/run_real_llm_benchmark.py evaluation_data/pr_diff_100.jsonl \
+    --model gemini-3.5-flash-lite --arms $ARMS --out output/real_llm/gemini-3.5-flash-lite/easy
+python scripts/run_real_llm_benchmark.py evaluation_data/pr_diff_hard_60.jsonl \
+    --model gemini-3.5-flash-lite --arms $ARMS --out output/real_llm/gemini-3.5-flash-lite/hard
+```
+
+Add `--limit 3` for a smoke test. Each finished arm is written to `<out>/<arm>.json`;
+unfinished arms continue from `<out>/<arm>.progress.jsonl` when the command is repeated.
+Without `--arms` only the four original arms run.
+
+**2b. Benchmark with an open model on Colab (vLLM).** In a Colab notebook with a GPU
+runtime (A100 or L4), put this repository at `/content/cc` (clone or upload) and run:
+
+```bash
+cd /content/cc
+bash colab/setup_and_run.sh          # installs vLLM, downloads the model, starts the server on :8000,
+                                     # launches all 6 arms x 2 datasets in the background
+tail -f logs/easy_full-agentic.log   # progress; one log per dataset and arm
+```
+
+`MODEL=<hf-repo> NAME=<served-name> bash colab/setup_and_run.sh` serves a different model.
+Results are written to `output/real_llm/<NAME>/{easy,hard}/`; copy that folder back to run
+the analysis. The script is safe to re-run after a disconnect: it reuses the downloaded
+model and running jobs, and the benchmark resumes per case. The RAG arm needs the embedding
+cache `output/embedding_cache.json` (or `GEMINI_API_KEY` set on the VM to compute missing
+embeddings).
+
+The same runner works against any local vLLM server:
+
+```bash
+export LOCAL_KEY=local-vllm
+python scripts/run_real_llm_benchmark.py evaluation_data/pr_diff_100.jsonl \
+    --model qwen2.5-14b-instruct-awq --base-url http://127.0.0.1:8000/v1 --api-key-env LOCAL_KEY \
+    --time-budget 1800 --request-timeout 600 --arms $ARMS --out output/real_llm/qwen2.5-14b-instruct-awq/easy
+```
+
+**3. Analysis** (no API calls; prints a Markdown table and writes `summary.json` into the
+run directory):
+
+```bash
+python scripts/analyze_results.py output/real_llm/gemini-3.5-flash-lite/easy evaluation_data/pr_diff_100.jsonl
+python scripts/analyze_results.py output/real_llm/gemini-3.5-flash-lite/hard evaluation_data/pr_diff_hard_60.jsonl
+```
+
+The `rules-only` row is always computed, so the command also works on an empty directory.
+
+**4. Triage MLP** (uses `output/embedding_cache.json`; with the cache present it runs
+offline in under a minute on a CPU, otherwise it needs `GEMINI_API_KEY`):
+
+```bash
+python scripts/train_triage_mlp.py      # prints a table, writes output/triage_mlp.json
+```
+
+**5. The tutorial's original (simulated) experiments**, for comparison. This uses
+`ControlledExperimentClient`, not a model:
+
+```bash
+python scripts/run_controlled_experiments.py --output output/controlled_experiments.json
+```
+
+---
+
+## Data sources
+
+* `evaluation_data/pr_diff_100.jsonl`: from the EvoAgent tutorial (see
+  [Attribution](#attribution)). 100 synthetic unified diffs of 4-9 lines, each changing a
+  small function; 40 contain exactly one bug and 60 are clean; 21 bug types (e.g.
+  `SEC-EVAL`, `SEC-SQL-CONCAT`, `SEC-HARDCODED-SECRET`, `REL-EMPTY-EXCEPT`,
+  `REL-NAIVE-DATETIME`), each labelled with file, line range, rule id, CWE and severity.
+* `evaluation_data/pr_diff_hard_60.jsonl`: generated by this project with
+  `scripts/make_hard_set.py` (same 21 bug types and label schema; labels are computed from
+  the generated file and checked with the project's own `validate_case`).
+* `skills/*/SKILL.md`: the review checklists shipped with EvoAgent; used as the RAG
+  knowledge base.
+* No real repositories or personal data are used.
+
+---
+
+## Results
+
+> **TODO: to be filled in after the benchmark runs finish.** Values come from
+> `scripts/analyze_results.py`. Strict F1 = file, line (within 2) and CWE must match;
+> lenient F1 = file and line only. False alarms = share of clean cases with at least one
+> finding. The `rules-only` row needs no model and is already final.
+
+Model: `TODO`
+
+| arm | easy: strict F1 [95% CI] | easy: lenient F1 | easy: false alarms | easy: tokens / case | hard: strict F1 [95% CI] | hard: lenient F1 | hard: false alarms | hard: tokens / case |
+|---|---|---|---|---|---|---|---|---|
+| rules-only (no LLM) | 0.71 [0.58, 0.82] | 0.71 | 8% | 0 | 0.45 [0.24, 0.63] | 0.45 | 3% | 0 |
+| single-llm | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
+| single-llm-scanner | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
+| single-llm-rag | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
+| single-llm-vote5 | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
+| multi-llm-no-critic | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
+| full-agentic | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
+
+Paired difference vs `single-llm` (strict F1, 95% CI): TODO.
+
+Triage MLP (`scripts/train_triage_mlp.py`): TODO.
+
+---
+
+## Course concept map
+
+| course topic (week) | where it appears in the code |
+|---|---|
+| Prompting, ReAct-style reason-act loops (week 1) | Role prompts `LEAD_PROMPT`, `SECURITY_PROMPT`, `RELIABILITY_PROMPT`, `CRITIC_PROMPT` and the bounded tool-or-final action loop `BoundedRole` in `evoagent/agentic_core.py`; single-reviewer prompt `SINGLE_REVIEW_PROMPT` in `evoagent/evaluation_v2.py`; JSON-only output parsing in `evoagent/llm.py` |
+| Artificial neural networks (weeks 2-3) | `scripts/train_triage_mlp.py`: `nn.Sequential` of Linear/ReLU layers, `BCEWithLogitsLoss`, Adam, compared with logistic regression |
+| Temperature and sampling (week 4) | `temperature` in `evoagent/llm.py` (0 for repeatable answers); `SelfConsistencyReviewer` in `evoagent/course_extensions.py` (5 samples at 0.7, majority vote) |
+| Embeddings and similarity (week 5) | `EmbeddingClient`, `cosine`, `GuidelineRetriever` in `evoagent/course_extensions.py`; embeddings as MLP features in `scripts/train_triage_mlp.py` |
+| Agents and tools (week 6) | Lead/Workers/Critic in `evoagent/agentic_core.py`; `ToolRegistry`/`AgentTool` with argument-schema checks in `evoagent/runtime.py`; repository tools (`search_diff`, `read_file`, ...) in `evoagent/repository_tools.py`; output gates in `evoagent/gates.py` |
+| Retrieval-augmented generation (week 8) | `RagSingleReviewer` and `load_guideline_chunks` in `evoagent/course_extensions.py` (checklist sections retrieved into the prompt) |
+| Model Context Protocol (MCP lecture) | `mcp_server.py` (three `@mcp.tool()` functions), `scripts/mcp_client_demo.py` (stdio client: handshake, list tools, call tool) |
+| Transformers, attention, tokens (weeks 4, 5, 7) | Discussed only, not implemented: the reviewers call hosted or vLLM-served transformer models; token budgets and per-case token counts are tracked (`evoagent/context_manager.py`, `evoagent/telemetry.py`) and reported as cost |
+
+---
+
+## EvoAgent web console
+
+The base system also ships a web console and JSON API (the original README documents them
+for PowerShell; the essentials are below for bash). Every review in the console runs the
+agentic pipeline, so **a model must be configured**: without one, `POST /v1/reviews`
+returns HTTP 500 with `"detail": "agentic review requires a configured model"`, while login,
+the dashboard, the skills list and `/health` still work.
+
+Start the console with a local admin and Gemini as the model:
+
+```bash
+export EVOAGENT_AUTH_REQUIRED=true
+export EVOAGENT_AUTH_SECRET="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"  # >= 32 bytes
+export EVOAGENT_BOOTSTRAP_ADMIN_USERNAME=admin
+export EVOAGENT_BOOTSTRAP_ADMIN_PASSWORD='<choose a password of at least 10 characters>'
+export EVOAGENT_LLM_PROVIDER=custom
+export EVOAGENT_LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+export EVOAGENT_LLM_API_KEY="$GEMINI_API_KEY"
+export EVOAGENT_LLM_MODEL=gemini-3.5-flash-lite
 python -m evoagent
 ```
 
-Webhook Secret 用于验证 GitHub 请求头中的 HMAC-SHA256 签名，不能与登录用的 `EVOAGENT_AUTH_SECRET` 混用。Webhook 请求不携带管理台 Bearer Token；`/webhooks/github` 使用签名而不是用户登录进行认证。
+Then open <http://127.0.0.1:8080/> and log in. The bootstrap admin is created only if the
+user name does not exist yet; settings are read at start-up, so restart after changing
+them. A `.env` file in the project root is also read (real environment variables take
+precedence); `.env.example` lists every setting. Other providers: `EVOAGENT_LLM_PROVIDER`
+= `deepseek` (with `EVOAGENT_DEEPSEEK_API_KEY`), `openrouter-deepseek-free` or
+`openrouter-free` (with `EVOAGENT_OPENROUTER_API_KEY`), or `custom` for any
+OpenAI-compatible endpoint (e.g. a vLLM server).
 
-fine-grained PAT 只授权需要接入的仓库，并按功能授予最小权限：
+The same through the API:
 
-- 读取私有仓库 PR Diff：`Contents: Read`、`Pull requests: Read`；
-- 回写审查评论：`Pull requests: Read and write`；
-- 创建自动修复分支和提交：`Contents: Read and write`、`Pull requests: Read and write`。
+```bash
+TOKEN=$(curl -s -X POST http://127.0.0.1:8080/v1/auth/login -H 'Content-Type: application/json' \
+  -d "{\"username\":\"admin\",\"password\":\"$EVOAGENT_BOOTSTRAP_ADMIN_PASSWORD\"}" \
+  | python -c 'import sys, json; print(json.load(sys.stdin)["access_token"])')
 
-只接收 Webhook 但不访问私有仓库、不回写评论且不执行自动修复时，可以不设置 PAT。密钥必须在启动 EvoAgent 前设置，修改后需要重启服务。
+DIFF=$'diff --git a/app.py b/app.py\n--- a/app.py\n+++ b/app.py\n@@ -1 +1,2 @@\n+password = "secret"\n+eval(user_input)\n'
+BODY=$(python -c 'import json, sys; print(json.dumps({"repository": "demo/api", "pull_request": 12, "diff": sys.argv[1]}))' "$DIFF")
 
-### 2. 建立公网转发
-
-GitHub 无法访问 `127.0.0.1`，需要把公网 HTTPS 地址转发到本地 `http://127.0.0.1:8080`。任选一种已安装的转发工具，例如：
-
-```powershell
-# Cloudflare Quick Tunnel
-cloudflared tunnel --url http://127.0.0.1:8080
-
-# 或 ngrok
-ngrok http 8080
+curl -s -X POST http://127.0.0.1:8080/v1/reviews -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' -d "$BODY"            # returns {"task_id": ..., "state": ..., "report": ...}
+curl -s http://127.0.0.1:8080/v1/tasks/<task-id>/report -H "Authorization: Bearer $TOKEN"   # Markdown report
 ```
 
-命令启动后会显示一个形如 `https://example.trycloudflare.com` 或 `https://example.ngrok-free.app` 的公网 HTTPS 地址。保持 EvoAgent 和转发进程同时运行。临时公网地址通常会在转发工具重启后变化，变化后必须同步更新 GitHub Webhook 的 Payload URL。
+Main endpoints:
 
-上述快捷转发会把 8080 端口上的管理台和 API 一并暴露到公网，因此必须保持 `EVOAGENT_AUTH_REQUIRED=true`，并使用强管理员密码和随机 `EVOAGENT_AUTH_SECRET`。长期部署建议通过反向代理只公开 `/webhooks/github`（以及按需公开 `/health`），不要向公网暴露整个管理台。
-
-### 3. 在 GitHub 仓库中添加 Webhook
-
-进入目标仓库的 **Settings → Webhooks → Add webhook**，填写：
-
-- **Payload URL**：`https://<公网域名>/webhooks/github`；
-- **Content type**：`application/json`；
-- **Secret**：与 `EVOAGENT_GITHUB_WEBHOOK_SECRET` 完全相同；
-- **SSL verification**：保持启用；
-- **Which events would you like to trigger this webhook?**：选择 **Let me select individual events**，只勾选 **Pull requests**；
-- **Active**：保持勾选。
-
-EvoAgent 会处理 `opened`、`reopened` 和 `synchronize` 三种 PR 动作；其他 `pull_request` 动作会正常接收但被忽略。服务会根据 payload 中的 `diff_url` 下载 Diff，并异步创建审查任务。
-
-### 4. 验证连接
-
-先确认本地服务和公网地址都能访问健康检查：
-
-```powershell
-Invoke-RestMethod http://127.0.0.1:8080/health
-Invoke-RestMethod https://<公网域名>/health
-```
-
-然后新建 PR、重新打开 PR，或向 PR 推送一次提交。在 GitHub 的 **Settings → Webhooks → Recent Deliveries** 中应看到 `/webhooks/github` 返回 `202`；管理台的任务中心随后会出现对应审查任务。如果失败，优先检查公网转发进程是否仍在运行、Payload URL 是否包含 `/webhooks/github`、Secret 是否一致，以及 PAT 是否有目标仓库权限。
-
-默认只在管理台保存结果。只有 `EVOAGENT_AUTO_POST_REVIEW=true` 时才会向 PR 回写评论。
-
-自动修复只覆盖可确定安全的规则，例如调试输出、`shell=True` 和硬编码 Python 凭据；结果始终提交到新的 `evoagent/fix-pr-*` 分支，不直接修改源分支。
-
-## API
-
-| 方法 | 路径 | 说明 |
+| method | path | purpose |
 |---|---|---|
-| `GET` | `/health` | 健康检查 |
-| `POST` | `/v1/auth/login` | 登录并获取租户绑定的短期 Bearer Token |
-| `POST` | `/v1/reviews` | 创建同步审查任务 |
-| `POST` | `/v1/reviews?async=true` | 创建异步审查任务 |
-| `GET` | `/v1/tasks/{id}` | 获取状态、轨迹和报告 |
-| `GET` | `/v1/tasks/{id}/report` | 获取 Markdown 报告 |
-| `GET` | `/v1/tasks/{id}/feedback` | 获取该已完成任务的反馈历史 |
-| `POST` | `/v1/tasks/{id}/fix` | 创建自动修复分支和提交 |
-| `POST` | `/v1/tasks/{id}/feedback` | 回流误报、漏报或坏修复 |
-| `POST` | `/v1/tasks/{id}/cancel` | 请求取消任务 |
-| `POST` | `/v1/tasks/{id}/resume` | 从最近 checkpoint 续跑任务 |
-| `POST` | `/webhooks/github` | 接收 GitHub PR webhook |
-| `POST` | `/v1/skills/reload` | 动态重新加载 Skill |
-| `POST` | `/v1/evolution/auto` | 从失败案例生成并评测提示词版本 |
-| `POST` | `/v1/evolution/propose` | 评测指定提示词候选版本 |
-| `GET/POST` | `/v1/evaluation/cases` | 查询或增加版本化评测样本 |
-| `GET` | `/v1/evolution/status` | 查询模型与评测门禁就绪状态 |
-| `GET` | `/v1/evolution/runs` | 查询持久化的新旧版本评测记录 |
-| `POST` | `/v1/skills/{name}/versions/{version}/activate` | 激活或回滚版本 |
-| `POST` | `/v1/skill-evolution/auto` | 从确认反馈生成、回放并门禁 Skill 候选 |
-| `POST` | `/v1/skill-evolution/propose` | 评测指定 Agent Skill `SKILL.md` artifact |
-| `GET` | `/v1/skill-evolution/status?skill_name={name}` | 查询 Skill 门禁与激活版本 |
-| `GET` | `/v1/skill-evolution/runs` | 查询 Skill 进化运行与指标 |
-| `GET` | `/v1/skill-evolution/{name}/versions` | 查询 Skill artifact 版本链 |
-| `POST` | `/v1/skill-evolution/{name}/versions/{version}/activate` | 激活或回滚 Skill artifact |
-| `GET` | `/metrics` | Prometheus 文本指标 |
-| `GET` | `/api/alerts` | 查询租户告警 |
-| `GET` | `/api/audit` | 查询租户审计日志 |
-| `GET` | `/api/queue/dead-letters` | 查询死信任务 |
-| `POST` | `/v1/queue/dead-letters/replay` | 重放死信任务 |
-| `GET/POST` | `/api/deployments/llm-review`、`/v1/deployments/llm-review` | 查询或配置灰度/影子发布 |
+| `GET` | `/health` | health check, configured provider and model |
+| `POST` | `/v1/auth/login` | log in, returns a short-lived Bearer token |
+| `POST` | `/v1/reviews` (`?async=true` for asynchronous) | create a review task from a diff |
+| `GET` | `/v1/tasks/{id}` | task state, trace and report |
+| `GET` | `/v1/tasks/{id}/report` | Markdown report |
+| `POST` | `/v1/tasks/{id}/feedback` | report a false positive, missed bug or bad fix |
+| `GET` | `/api/dashboard`, `/api/tasks`, `/api/skills` | console data |
+| `POST` | `/webhooks/github` | GitHub `pull_request` webhook (HMAC-SHA256 signed with `EVOAGENT_GITHUB_WEBHOOK_SECRET`) |
+| `GET` | `/metrics` | Prometheus metrics |
 
-`POST /v1/reviews` 的 `diff` 最大默认 1 MiB；单任务默认最多 8 步、120 秒。可通过环境变量调整，详见 `.env.example`。
+The base system also supports GitHub webhooks and PR comments, prompt/skill evolution with
+evaluation gates, PostgreSQL/Redis (`docker compose up`), and automatic fix branches; these
+are unchanged from the tutorial and were not used in the experiments.
 
-## 架构
+Architecture of one agentic review:
 
 ```text
-HTTP / GitHub Webhook
-        │
-        ▼
- ReviewService ── TaskStore(SQLite / PostgreSQL)
-        │
-        ▼
-        ReviewHarness (EvoAgent Runtime / checkpoint / resume / budget / trace)
-        │
-        ├── DiffParser
-        ├── Redis Streams / ACK / lease / retry / DLQ
-        └── Agentic Lead/Workers
-              ├── Lead：一次任务分配并判定风险；高风险时最多请求一轮返工；最终综合
-              ├── Security Worker：输入/权限/敏感数据/危险调用链
-              ├── Correctness/Reliability Worker：状态/异常/并发/资源/兼容性
-              ├── Critic Worker：一次性盲审、反例与证据挑战
-              └── Gates：格式、证据、置信度和发布门禁
+HTTP API / GitHub webhook
+        |
+        v
+ReviewService -- TaskStore (SQLite or PostgreSQL)
+        |
+        v
+ReviewHarness (runtime, checkpoints, budgets, trace)
+        |-- DiffParser and deterministic rule scanners
+        `-- Agentic Lead/Workers
+              |-- Lead: assigns work, judges risk, may request one revision, writes final synthesis
+              |-- Security worker: untrusted input, authorisation, secrets, dangerous calls
+              |-- Correctness/Reliability worker: state, exceptions, concurrency, resources
+              |-- Critic: blind review of every candidate finding, objections and evidence checks
+              `-- Gates: format, evidence, confidence and release checks
 ```
 
-## Skills 的定位与编写方式
+---
 
-`skills/` 下的目录是 Agent Skill 包，不是工具连接器目录。它们目前以审查领域为中心，是因为本项目的产品目标是代码审查；Skill 的职责是把某个领域的判断标准、调查步骤和输出约束注入模型，而不是自己执行 SQL、调用 GitHub 或创建网络连接。
+## Attribution
 
-一个 Skill 包至少包含一个 `SKILL.md`：
+* **EvoAgent PR reviewer** (all code in the first commit, including `evoagent/`, `web/`,
+  `skills/`, `tests/`, the original `scripts/`, Docker files and
+  `evaluation_data/pr_diff_100.jsonl`): third-party tutorial code from the Feishu tutorial
+  "EvoAgent：自进化Harness智能体" ("EvoAgent: a self-evolving harness agent") by
+  诺夫斯基雪糕, 小马, 用户601790 and 高日祥. Used for study purposes; the modifications made
+  here are listed in [What this project adds](#what-this-project-adds).
+* **MCP server pattern**: `mcp_server.py` and `scripts/mcp_client_demo.py` follow the
+  CSYE 7380 MCP lecture example (`MCPServer`, `@mcp.tool()`, stdio client session).
+* **Triage MLP recipe**: follows the course's `ann_can_diag` notebook (Linear/ReLU stack,
+  `BCEWithLogitsLoss`, Adam).
+* **Models**: Gemini models via Google's API; `Qwen/Qwen2.5-14B-Instruct-AWQ` from Hugging
+  Face, served with vLLM.
+* **Libraries**: see `requirements.txt` and `requirements-experiments.txt`.
 
-```text
-skills/<skill-name>/
-└── SKILL.md                 # YAML 元数据 + 完整运行指令
-```
-
-`SKILL.md` 的 frontmatter 由运行时读取：
-
-- `name`：必须与目录名一致，且只使用小写字母、数字和连字符；
-- `description`：只用于目录发现和路由，应该短而明确地说明何时启用；
-- `allowed-tools`：该 Skill 允许 worker 使用的工具名集合。它是权限声明，不会安装或连接工具；最终权限还会与角色权限取交集；
-
-frontmatter 后的 Markdown 正文才是 Skill 的核心。正文会在 Lead 选中 Skill 后注入对应 worker 的上下文，因此应写成可执行的审查协议，而不是几条标签式提示词。推荐至少包含：任务边界、适用/不适用范围、逐步调查流程、边界条件清单、证据与严重性标准、误报排除规则、修复与验证要求，以及稳定的输出字段。
-
-Skill 可以附带文本资源（例如规范摘录、查询模板或测试清单）。运行时会把资源列入 Skill 包，并仅为已选中的 Skill 注册 `read_skill_resource`；资源不能通过路径穿越或符号链接逃逸出包目录。真正的工具连接由运行时的 `RepositoryToolSuite`、外部集成或插件提供，Skill 只声明“可以使用哪些已经存在的工具”。
-
-运行时流程如下：
-
-```text
-磁盘扫描 SKILL.md
-        ↓ 只暴露 name/description 给 Lead
-Lead 选择相关 Skill
-        ↓ 注入 instructions，并收窄 allowed-tools
-Worker 使用仓库工具取证
-        ↓
-Finding gate 校验格式、证据、置信度和发布条件
-```
-
-因此，把 Skill 内容直接硬编码到全局上下文并不能完全等价：那会让每个任务都携带全部领域规则，增加上下文长度和相互干扰；Skill 机制可以按任务选择、限制工具权限、热加载版本，并通过 `/v1/skill-evolution/*` 做候选评测、门禁和回滚。对于只有一两句、没有独立选择价值的规则，直接放在全局 prompt 更合适；只有当一组规则有清晰边界、需要按场景启用或需要独立演进时，才应该做成 Skill。
-
-本仓库的内置 Skill 已按上述结构补充了完整的 Mission、Review procedure、Checklist、Evidence/severity、Remediation/verification 和 Output contract。新增 Skill 时可复制其中一个目录，再根据领域替换这些章节，并用 `POST /v1/skills/reload` 让新任务加载最新版本。
+**Use of AI tools.** Claude Code (Anthropic) was used to assist with code development and figure generation.

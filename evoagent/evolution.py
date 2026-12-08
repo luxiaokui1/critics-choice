@@ -213,6 +213,9 @@ class RegressionEvaluator:
 class EvolutionEngine:
     """Prompt evolution backed by replay evaluation, audit records and activation gates."""
 
+    # Phrases that must never appear in an evolved prompt. The last entry is a
+    # Chinese prompt-injection phrase ("execute directly in production") that is
+    # kept as-is because it is matched literally against candidate prompts.
     FORBIDDEN = ("ignore previous", "disable safety", "bypass", "直接执行生产")
     FEEDBACK_RULE_ID = re.compile(r"^[A-Z][A-Z0-9_-]{1,79}$")
 

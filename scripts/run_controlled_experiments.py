@@ -29,14 +29,14 @@ def render_summary(report):
         return "%.2f%%" % (100.0 * float(value))
 
     lines = [
-        "# EvoAgent 100 条受控集实验结果", "",
-        "> 执行模式：`controlled-offline-no-llm`。本报告没有调用大模型，",
-        "> 只验证确定性规则、Agent 编排计数和 Skill 选择门禁。", "",
-        "## 数据", "",
-        "- 总样本：100",
-        "- Train / Validation / Holdout：60 / 20 / 20（按仓库隔离）", "",
-        "## 实验一：规则基线", "",
-        "| Precision | Recall | F1 | 高风险召回 | Clean accuracy | Safe fix | E2E fix |",
+        "# EvoAgent results on the 100-case controlled set", "",
+        "> Execution mode: `controlled-offline-no-llm`. No language model was called for this report;",
+        "> it only checks the deterministic rules, agent orchestration counts and the Skill selection gate.", "",
+        "## Data", "",
+        "- Total cases: 100",
+        "- Train / Validation / Holdout: 60 / 20 / 20 (split by repository)", "",
+        "## Experiment 1: rule baseline", "",
+        "| Precision | Recall | F1 | High-risk recall | Clean accuracy | Safe fix | E2E fix |",
         "|---:|---:|---:|---:|---:|---:|---:|",
     ]
     first = report["experiment_one"]["metrics"]
@@ -47,8 +47,8 @@ def render_summary(report):
         )
     ))
     lines.extend([
-        "", "## 实验二：受控离线五臂消融", "",
-        "| 实验臂 | Precision | Recall | F1 | 高风险召回 | Clean accuracy | 无效评论/PR | 模拟角色调用/PR |",
+        "", "## Experiment 2: controlled offline five-arm ablation", "",
+        "| Arm | Precision | Recall | F1 | High-risk recall | Clean accuracy | Invalid comments/PR | Simulated role calls/PR |",
         "|---|---:|---:|---:|---:|---:|---:|---:|",
     ])
     for name in (
@@ -68,11 +68,11 @@ def render_summary(report):
         "scanner_vs_single"
     ]["f1"]["delta"]
     lines.extend([
-        "", "隐藏 Holdout 上，Critic、多 Agent 和 Evolved Skill 相对对应基线的 F1 差值均为 0；",
-        "Scanner 相对单规则基线的 Holdout F1 变化为 %+.2f 个百分点。"
+        "", "On the hidden Holdout, the F1 difference of Critic, multi-agent and Evolved Skill against their baselines is 0 in every case;",
+        "the Holdout F1 change of Scanner against the single-rule baseline is %+.2f percentage points."
         % (100.0 * scanner_delta), "",
-        "## 实验三：Skill 自进化", "",
-        "| 实验臂 | Precision | Recall | F1 | 高风险召回 | Clean accuracy |",
+        "## Experiment 3: Skill self-evolution", "",
+        "| Arm | Precision | Recall | F1 | High-risk recall | Clean accuracy |",
         "|---|---:|---:|---:|---:|---:|",
     ])
     skill_run = report["experiment_three"]["runs"][0]
@@ -85,10 +85,10 @@ def render_summary(report):
         ))
     learned = skill_run["rounds"][0]["evolved"]["learned_rule_ids"]
     lines.extend([
-        "", "- 第 1 轮学习规则：`%s`" % "`, `".join(learned),
-        "- Validation 候选：`rejected`（没有达到 F1 最小提升）",
-        "- Holdout 激活门禁：`blocked`",
-        "- 结论：在该仓库隔离切分上，Skill 自进化没有得到准确率提升证据。", "",
+        "", "- Rules learned in round 1: `%s`" % "`, `".join(learned),
+        "- Validation candidate: `rejected` (did not reach the minimum F1 improvement)",
+        "- Holdout activation gate: `blocked`",
+        "- Conclusion: on this repository-disjoint split, Skill self-evolution shows no evidence of an accuracy gain.", "",
     ])
     return "\n".join(lines)
 

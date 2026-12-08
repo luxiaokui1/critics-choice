@@ -46,11 +46,20 @@ SKILL_PROTECTED_METRICS = (
 )
 
 
+# Provenance labels that identify an offline, generated (non-production) corpus.
+# "offline-fixture" is the original label; the dataset shipped with this project
+# (evaluation_data/pr_diff_100.jsonl) uses "synthetic-controlled" for the same idea.
+OFFLINE_FIXTURE_KINDS = frozenset({"offline-fixture", "synthetic-controlled"})
+
+
 def prepare_controlled_experiment_cases(cases: Iterable[dict]) -> List[dict]:
     """Adapt the checked-in 100-case corpus for three-way experiments.
 
     Repositories 1-6 become train, 7-8 validation and 9-10 holdout. Human-only
     production gates remain closed because this is an offline fixture corpus.
+    The checked-in corpus labels its provenance "synthetic-controlled"; older
+    versions used "offline-fixture". Both mean "generated offline, not real PRs"
+    and are accepted (see ``OFFLINE_FIXTURE_KINDS``).
     """
     cases = [dict(item) for item in cases]
     repositories = sorted({str(item["repository"]) for item in cases})
@@ -65,7 +74,7 @@ def prepare_controlled_experiment_cases(cases: Iterable[dict]) -> List[dict]:
     adapted = []
     for original in cases:
         source_kind = str((original.get("source") or {}).get("kind", ""))
-        if source_kind != "offline-fixture":
+        if source_kind not in OFFLINE_FIXTURE_KINDS:
             raise ValueError("controlled experiment adapter accepts only offline-fixture data")
         item = dict(original)
         item["split"] = by_repository[str(item["repository"])]
@@ -235,7 +244,7 @@ class AccuracyExperimentSuite:
             ),
             "offline_fixture_provenance": {
                 str((item.get("source") or {}).get("kind")) for item in cases
-            } == {"offline-fixture"},
+            } <= OFFLINE_FIXTURE_KINDS,
         }
         return {
             "dataset_contract": contract,

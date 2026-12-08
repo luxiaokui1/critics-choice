@@ -314,8 +314,25 @@ class EndToEndEvaluationHarness:
                 review_case(case, parsed)
                 if review_case else reviewer.review(case["diff"], parsed)
             )
+            execution = getattr(reviewer, "evaluation_execution", None)
+            if execution:
+                # Cost of this case: number of LLM/tool calls and tokens used.
+                summary = execution() or {}
+                result["usage"] = {key: summary.get(key) for key in (
+                    "llm_calls", "tool_calls", "input_tokens", "output_tokens",
+                    "total_tokens", "failed_model_calls", "duration_ms")}
             matches = one_to_one_match(expected, findings, self.line_tolerance)
             result["predicted"] = len(findings)
+            # Keep what the reviewer actually said, so errors can be analysed later.
+            result["predictions"] = [
+                {
+                    "rule_id": f.rule_id, "cwe": getattr(f, "cwe", None),
+                    "identity": canonical_identity(f.rule_id, getattr(f, "cwe", "")),
+                    "path": f.path, "line": f.line, "severity": f.severity.value,
+                    "title": f.title, "confidence": f.confidence, "source": f.source,
+                }
+                for f in findings
+            ]
             result["tp"] = len(matches)
             result["fp"] = len(findings) - len(matches)
             result["fn"] = len(expected) - len(matches)

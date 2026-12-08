@@ -2,5 +2,7 @@ __pycache__/
 *.py[cod]
 *.db
 .env
+*_secrets
 .pytest_cache/
-
+output/colab_pull*/
+output/embedding_cache.json.tmp

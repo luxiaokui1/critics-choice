@@ -93,6 +93,14 @@ ROLE_PERMISSIONS = {
 }
 
 
+# Words models use for "I am done, here is my answer". The protocol asks for
+# "final"; the deterministic test client always says "final", real models do not.
+FINAL_ACTION_ALIASES = frozenset({
+    "final", "delegate", "delegation", "finish", "finished", "done", "complete",
+    "answer", "submit", "respond", "response", "report", "decision", "result",
+})
+
+
 def _collect_evidence(observations: List[dict]) -> Dict[str, dict]:
     values = {}
     for item in observations:
@@ -132,6 +140,7 @@ class BoundedRole:
     ) -> Dict[str, Any]:
         started = time.monotonic()
         observations: List[dict] = []
+        invalid_actions = 0        # malformed LLM actions tolerated so far (max 1)
         starting_tokens = sum(
             item.input_tokens + item.output_tokens
             for item in ledger.model_calls if item.role == self.name
@@ -185,6 +194,10 @@ class BoundedRole:
                 ledger, max_tokens=output_allowance,
             )
             kind = str(action.get("action", "")).strip().lower()
+            if kind in FINAL_ACTION_ALIASES:
+                # Open models often name the final step after its content
+                # ("delegate", "finish", ...); treat these exactly like "final".
+                kind = "final"
             ledger.trace(
                 self.name, "autonomous_decision", step=step, action=kind,
                 tool=str(action.get("tool", "")), reason=str(action.get("reason", ""))[:500],
@@ -195,7 +208,20 @@ class BoundedRole:
                 ledger.trace(self.name, "finished", step=step)
                 return action
             if kind != "tool":
-                raise ValueError("%s returned an invalid action" % self.name)
+                # LLMs sometimes return a malformed action (wrong or missing
+                # "action" field). Instead of failing the whole review, feed the
+                # mistake back as an observation once so the model can correct
+                # itself; a second malformed action still fails the role.
+                ledger.trace(self.name, "invalid_action", step=step, action=kind)
+                if invalid_actions >= 1:
+                    raise ValueError("%s returned an invalid action" % self.name)
+                invalid_actions += 1
+                observations.append({
+                    "step": step, "tool": "", "ok": False,
+                    "error": ('Invalid action %r. Reply with JSON whose "action" is '
+                              '"tool" (with "tool" and "arguments") or "final".' % kind),
+                })
+                continue
             tool_name = str(action.get("tool", ""))
             arguments = action.get("arguments") or {}
             try:
