@@ -56,10 +56,11 @@ Review configurations ("arms") defined in `evoagent/evaluation_v2.py`:
 
 | file | what it does |
 |---|---|
-| `scripts/run_real_llm_benchmark.py` | Runs every arm against a real model through any OpenAI-compatible endpoint. Arms: `single-llm`, `single-llm-scanner`, `single-llm-rag`, `single-llm-vote5`, `multi-llm-no-critic`, `full-agentic`. Writes one progress line per case, so an interrupted run (rate limit, Colab disconnect) resumes where it stopped. |
-| `evoagent/course_extensions.py` | Two new arms. `single-llm-rag`: the `skills/*/SKILL.md` review checklists are split into sections, embedded (`gemini-embedding-001`, cached on disk), and the most similar sections are retrieved into the single reviewer's prompt. `single-llm-vote5`: self-consistency, the single reviewer is sampled 5 times at temperature 0.7 and a finding is kept only if a majority report it. |
+| `scripts/run_real_llm_benchmark.py` | Runs every arm against a real model through any OpenAI-compatible endpoint. Arms: `single-llm`, `single-llm-anchored`, `single-llm-scanner`, `single-llm-rag`, `single-llm-vote5`, `multi-llm-no-critic`, `full-agentic`. Writes one progress line per case, so an interrupted run (rate limit, Colab disconnect) resumes where it stopped. |
+| `evoagent/course_extensions.py` | Three new arms. `single-llm-anchored`: the prompt also lists every added line with its path and new-file line number (added after diagnosing that the model miscounts hunk offsets). `single-llm-rag`: the `skills/*/SKILL.md` review checklists are split into sections, embedded (`gemini-embedding-001`, cached on disk), and the most similar sections are retrieved into the single reviewer's prompt. `single-llm-vote5`: self-consistency, the single reviewer is sampled 5 times at temperature 0.7 and a finding is kept only if a majority report it. |
 | `scripts/make_hard_set.py` | Generates `evaluation_data/pr_diff_hard_60.jsonl`: 60 harder cases (30 with one bug, 30 clean) using the same 21 bug types, hidden among 15-30 benign added lines in a realistic module. Clean cases contain a safe look-alike (parameterised SQL, secret read from the environment, ...) that tempts false alarms. Deterministic (seed 7380). |
-| `scripts/analyze_results.py` | Strict matching (file, line within 2, and CWE must match) and lenient matching (file and line only), 95% bootstrap confidence intervals over cases, paired bootstrap of each arm minus `single-llm`, false-alarm rate on clean cases, tokens per case, a `rules-only` baseline, and a shuffled-label control that must drop to about zero if the scoring is sound. |
+| `scripts/analyze_results.py` | Strict matching (file, line within 2, and CWE must match), CWE-family matching (MITRE CWE-1000 hierarchy, `evaluation_data/cwe_hierarchy_1000.json`) and lenient matching (file and line only), a chance floor (random added lines), 95% bootstrap confidence intervals over cases, paired bootstrap of each arm minus `single-llm`, false-alarm rate on clean cases, tokens per case, a `rules-only` baseline, and a shuffled-label control that must drop to about zero if the scoring is sound. |
+| `scripts/make_figures.py` | Draws the result figures from the `summary.json` files. |
 | `scripts/train_triage_mlp.py` | A small PyTorch MLP (Linear/ReLU layers, `BCEWithLogitsLoss`, Adam) on embeddings of the added lines, asking whether a cheap model can decide which diffs deserve the expensive multi-agent review. Trained on the easy set, tested on the hard set, with a logistic-regression baseline, a shuffled-label control and grouped 5-fold cross-validation. |
 | `mcp_server.py` | MCP server exposing three tools: `review_diff(diff, mode)` with modes `rules` (no LLM), `single` and `agentic`; `list_review_skills()`; `read_review_skill(name)`. Follows the course MCP lecture pattern (`from mcp.server.mcpserver import MCPServer`, `@mcp.tool()`). |
 | `scripts/mcp_client_demo.py` | MCP client that starts the server over stdio, performs the handshake, lists the tools and calls them on a demo diff. |
@@ -199,7 +200,7 @@ python scripts/make_hard_set.py --out evaluation_data/pr_diff_hard_60.jsonl
 **2a. Benchmark with Gemini** (one directory per model and dataset):
 
 ```bash
-ARMS=single-llm,single-llm-scanner,single-llm-rag,single-llm-vote5,multi-llm-no-critic,full-agentic
+ARMS=single-llm,single-llm-anchored,single-llm-scanner,single-llm-rag,single-llm-vote5,multi-llm-no-critic,full-agentic
 python scripts/run_real_llm_benchmark.py evaluation_data/pr_diff_100.jsonl \
     --model gemini-3.5-flash-lite --arms $ARMS --out output/real_llm/gemini-3.5-flash-lite/easy
 python scripts/run_real_llm_benchmark.py evaluation_data/pr_diff_hard_60.jsonl \
@@ -216,7 +217,7 @@ runtime (A100 or L4), put this repository at `/content/cc` (clone or upload) and
 ```bash
 cd /content/cc
 bash colab/setup_and_run.sh          # installs vLLM, downloads the model, starts the server on :8000,
-                                     # launches all 6 arms x 2 datasets in the background
+                                     # launches all 7 arms x 2 datasets in the background
 tail -f logs/easy_full-agentic.log   # progress; one log per dataset and arm
 ```
 
@@ -245,6 +246,14 @@ python scripts/analyze_results.py output/real_llm/gemini-3.5-flash-lite/hard eva
 ```
 
 The `rules-only` row is always computed, so the command also works on an empty directory.
+
+Figures (`fig_f1_<n>.png` per model, `fig_cost.png` for all models):
+
+```bash
+F=output/real_llm/final
+python scripts/make_figures.py $F/figs "Qwen2.5-14B:$F/qwen2.5-14b/easy/summary.json:$F/qwen2.5-14b/hard/summary.json" \
+    "Qwen2.5-72B:$F/qwen2.5-72b/easy/summary.json:$F/qwen2.5-72b/hard/summary.json"
+```
 
 **4. Triage MLP** (uses `output/embedding_cache.json`; with the cache present it runs
 offline in under a minute on a CPU, otherwise it needs `GEMINI_API_KEY`):
@@ -280,26 +289,51 @@ python scripts/run_controlled_experiments.py --output output/controlled_experime
 
 ## Results
 
-> **TODO: to be filled in after the benchmark runs finish.** Values come from
-> `scripts/analyze_results.py`. Strict F1 = file, line (within 2) and CWE must match;
-> lenient F1 = file and line only. False alarms = share of clean cases with at least one
-> finding. The `rules-only` row needs no model and is already final.
 
-Model: `TODO`
+Final runs (December 2026): Qwen2.5-14B-Instruct-AWQ (vLLM, Colab L4) and Qwen2.5-72B-Instruct-AWQ
+(vLLM, Colab RTX PRO 6000), temperature 0, 12,000 tokens per review. Raw per-case outputs, summaries
+and figures are in `output/real_llm/final/`; `RESULTS.md` there has every metric, `PAIRED_DELTAS.md`
+the paired comparisons and `COMPLETED_ONLY.md` the check on reviews that every arm completed.
 
-| arm | easy: strict F1 [95% CI] | easy: lenient F1 | easy: false alarms | easy: tokens / case | hard: strict F1 [95% CI] | hard: lenient F1 | hard: false alarms | hard: tokens / case |
-|---|---|---|---|---|---|---|---|---|
-| rules-only (no LLM) | 0.71 [0.58, 0.82] | 0.71 | 8% | 0 | 0.45 [0.24, 0.63] | 0.45 | 3% | 0 |
-| single-llm | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
-| single-llm-scanner | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
-| single-llm-rag | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
-| single-llm-vote5 | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
-| multi-llm-no-critic | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
-| full-agentic | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
+**Main metric: family F1.** A finding counts if it is in the right file, within 2 lines, and its CWE is
+the true one, more specific, or a non-Pillar parent in MITRE CWE-1000. Strict (exact CWE) and lenient
+(location only) are also reported. Lenient is not used as the main metric: on the tutorial set a diff
+adds 1.4 lines on average, so two random lines already score lenient F1 0.45.
 
-Paired difference vs `single-llm` (strict F1, 95% CI): TODO.
+| arm | 14B tutorial | 14B hard | 72B tutorial | 72B hard | tokens/review, hard (14B / 72B) |
+|---|---|---|---|---|---|
+| chance floor (2 random added lines) | 0.09 [0.04, 0.15] | 0.07 [0.01, 0.12] | 0.09 [0.04, 0.15] | 0.07 [0.01, 0.12] | 0 / 0 |
+| rules-only (14 rules, no LLM) | 0.82 [0.72, 0.91] | 0.73 [0.57, 0.86] | 0.82 [0.72, 0.91] | 0.73 [0.57, 0.86] | 0 / 0 |
+| `single-llm` | 0.17 [0.07, 0.27] | 0.03 [0.00, 0.10] | 0.30 [0.20, 0.40] | 0.11 [0.03, 0.22] | 1,259 / 1,345 |
+| `single-llm-anchored` | 0.24 [0.14, 0.34] | 0.11 [0.04, 0.18] | 0.29 [0.21, 0.37] | 0.20 [0.12, 0.29] | 1,809 / 1,877 |
+| `single-llm-scanner` | 0.50 [0.41, 0.58] | 0.45 [0.31, 0.58] | 0.38 [0.30, 0.45] | 0.43 [0.31, 0.55] | 1,262 / 1,352 |
+| `single-llm-rag` | 0.30 [0.19, 0.42] | 0.00 [0.00, 0.00] | 0.31 [0.22, 0.40] | 0.09 [0.02, 0.17] | 1,891 / 2,022 |
+| `single-llm-vote5` | 0.18 [0.07, 0.30] | 0.00 [0.00, 0.00] | 0.35 [0.25, 0.45] | 0.05 [0.00, 0.16] | 6,218 / 6,720 |
+| `multi-llm-no-critic` | 0.46 [0.36, 0.58] | 0.33 [0.20, 0.48] | 0.41 [0.31, 0.52] | 0.41 [0.24, 0.58] | 16,605 / 10,887 |
+| `full-agentic` | 0.49 [0.38, 0.60] | 0.35 [0.22, 0.49] | 0.41 [0.30, 0.52] | 0.37 [0.21, 0.52] | 17,679 / 12,605 |
 
-Triage MLP (`scripts/train_triage_mlp.py`): TODO.
+Paired bootstrap, family F1 (95% CI): full-agentic minus rules-only is -0.33 [-0.43, -0.23] and
+-0.39 [-0.47, -0.28] with 14B, -0.41 [-0.52, -0.31] and -0.37 [-0.50, -0.22] with 72B (tutorial, hard).
+The Critic (full-agentic minus multi-llm-no-critic) is never significant: +0.03, +0.02, +0.00, -0.04,
+every CI includes 0. The shuffled-label control stays at or below 0.04 for every arm.
+
+Why one LLM call scores low: given only the diff it gets line numbers wrong (on 8 hard buggy diffs,
+15 of 17 findings named an unchanged line and were discarded). With the line numbers supplied
+(`single-llm-anchored`) lenient recall on the hard set rises from 0.13 to 0.90 (14B), but the model
+then flags 97-100% of clean diffs and often names the wrong CWE. The multi-agent arms score above a
+single call mainly because their workers call the 14 rules as a tool, while the LLM adds false alarms
+(73% / 67% of clean diffs flagged with 14B, against 8% / 3% for the rules alone).
+
+Caveat: 72B multi-agent reviews ran out of the shared token budget mid-answer in 23-28 cases per set
+(scored as no findings). On the reviews every arm completed, rules-only still scores 0.90 / 0.76 and
+full-agentic 0.45 / 0.44.
+
+Triage MLP (`scripts/train_triage_mlp.py`, 5 seeds): trained on the tutorial set, tested on the hard
+set, accuracy 0.50 (it flags nothing); shuffled labels 0.51; grouped 5-fold CV AUROC 0.95 inside the
+tutorial set and 0.27 inside the hard set.
+
+Gemini 3.5 Flash-Lite (free tier, one arm before the daily quota ran out): single-llm on the tutorial
+set, strict F1 0.40.
 
 ---
 
