@@ -820,3 +820,20 @@ textarea { min-height: 150px; resize: vertical; font: 11px/1.7 "Cascadia Code", 
     transition-duration: .01ms !important;
   }
 }
+
+/* Readable review summary (course project addition) */
+.report-summary{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.report-summary.hidden{display:none}
+.report-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:16px}
+.risk-pill{padding:4px 10px;border-radius:999px;font-weight:700;font-size:13px;background:var(--surface-hover);border:1px solid var(--line-strong);text-transform:uppercase}
+.risk-pill.risk-high,.risk-pill.risk-critical{background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.5);color:#fca5a5}
+.risk-pill.risk-medium{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-bright)}
+.finding-card{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:10px 14px;background:var(--surface-soft)}
+.finding-card.sev-high,.finding-card.sev-critical{border-left-color:#ef4444}
+.finding-card.sev-low{border-left-color:#60a5fa}
+.finding-top{display:flex;gap:10px;align-items:baseline}
+.finding-top .sev{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted)}
+.finding-meta{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:4px}
+.finding-meta code{color:var(--ink)}
+.finding-fix{margin:6px 0 0;font-size:13px;color:var(--ink)}
+.raw-report summary{cursor:pointer;color:var(--muted);margin:4px 0 8px}

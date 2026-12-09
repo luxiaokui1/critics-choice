@@ -4,17 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0d10">
-  <title>EvoAgent · Code Review Console</title>
-  <meta name="description" content="EvoAgent console for multi-agent code review, automated repair and Skill evolution">
+  <title>AI Code Reviewer</title>
+  <meta name="description" content="AI Code Reviewer console for multi-agent code review, automated repair and Skill evolution">
   <link rel="stylesheet" href="/assets/app.css?v=20260805.5">
   <link rel="stylesheet" href="/assets/login.css?v=20260805">
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" aria-label="Main navigation">
-      <a class="brand" href="#overview" aria-label="EvoAgent home">
-        <span class="brand-mark" aria-hidden="true">E</span>
-        <span class="brand-copy">EvoAgent<small>REVIEW CONTROL</small></span>
+      <a class="brand" href="#overview" aria-label="AI Code Reviewer home">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span class="brand-copy">AI Code Reviewer<small>FINDS BUGS IN CODE CHANGES</small></span>
       </a>
 
       <nav class="nav-list">
@@ -64,7 +64,7 @@
           <div class="hero-visual" aria-hidden="true">
             <div class="orbit orbit-one"></div>
             <div class="orbit orbit-two"></div>
-            <div class="core"><span>E</span><small>HARNESS</small></div>
+            <div class="core"><span>R</span><small>REVIEWER</small></div>
             <span class="node node-a">SEC</span>
             <span class="node node-b">REL</span>
             <span class="node node-c">LLM</span>
@@ -160,7 +160,10 @@
               <h3>Task report</h3>
               <button class="button danger hidden" id="create-fix">Create fix branch</button>
             </div>
+            <div id="task-summary" class="report-summary hidden" aria-live="polite"></div>
+            <details class="raw-report" id="raw-report-box"><summary>Full report (JSON)</summary>
             <pre id="task-report">Select a completed task.</pre>
+            </details>
             <section class="feedback-panel hidden" id="feedback-panel" aria-labelledby="feedback-title">
               <div class="feedback-head">
                 <div>
@@ -265,8 +268,8 @@
   <div class="login-overlay hidden" id="login-overlay">
     <form class="login-card" id="login-form">
       <div class="login-brand">
-        <span class="brand-mark">E</span>
-        <span>EvoAgent<small>SECURE CONTROL PLANE</small></span>
+        <span class="brand-mark">R</span>
+        <span>AI Code Reviewer<small>FINDS BUGS IN CODE CHANGES</small></span>
       </div>
       <h2>Sign in to the console</h2>
       <p class="login-lead">Continue with your workspace credentials.</p>

@@ -100,7 +100,7 @@ function show(view, updateHash = true) {
   });
   $(`#view-${view}`).classList.add("active");
   $("#page-title").textContent = titles[view];
-  document.title = `${titles[view]} · EvoAgent`;
+  document.title = `${titles[view]} · AI Code Reviewer`;
   if (updateHash) history.replaceState(null, "", `#${view}`);
 
   if (view === "tasks") loadTasks();
@@ -238,15 +238,55 @@ async function loadTasks() {
   }
 }
 
+const roleLabels = {
+  lead: "Lead agent",
+  security: "Security agent",
+  "correctness-reliability": "Correctness agent",
+  critic: "Critic agent",
+  "local-rule-scanner": "Rule scanner",
+};
+
+// Human-readable summary of a review report, shown above the raw JSON.
+function reportSummaryHtml(task) {
+  const report = task.report || {};
+  const findings = report.findings || [];
+  if (task.state !== "SUCCESS") {
+    return `<div class="report-head"><span class="risk-pill">${escapeHtml(task.state || "PENDING")}</span>
+      <b>The review is not finished yet.</b></div>`;
+  }
+  const header = `<div class="report-head">
+      <span class="risk-pill risk-${escapeHtml(String(report.risk || "low").toLowerCase())}">Risk: ${escapeHtml(report.risk || "low")}</span>
+      <b>${findings.length} problem${findings.length === 1 ? "" : "s"} found</b>
+      <span class="muted">${escapeHtml(report.repository || "")}${report.pull_request ? " · PR #" + escapeHtml(report.pull_request) : ""}</span>
+    </div>`;
+  const cards = findings.map((item) => `
+    <div class="finding-card sev-${escapeHtml(String(item.severity || "medium").toLowerCase())}">
+      <div class="finding-top">
+        <span class="sev">${escapeHtml(String(item.severity || "medium").toUpperCase())}</span>
+        <b>${escapeHtml(item.title || item.rule_id || "Finding")}</b>
+      </div>
+      <div class="finding-meta">
+        <code>${escapeHtml(item.path || "")}:${escapeHtml(item.line || "")}</code>
+        ${item.cwe ? `<span>${escapeHtml(item.cwe)}</span>` : ""}
+        <span>found by ${escapeHtml(roleLabels[item.source] || item.source || "reviewer")}</span>
+      </div>
+      ${item.fix ? `<p class="finding-fix"><b>Fix:</b> ${escapeHtml(String(item.fix).slice(0, 260))}</p>` : ""}
+    </div>`).join("");
+  return header + (cards || '<p class="muted">No problems found in this change.</p>');
+}
+
 async function openTask(id) {
   show("tasks");
   $("#task-report").textContent = "Loading task report...";
+  $("#task-summary").classList.add("hidden");
   $("#feedback-panel").classList.add("hidden");
   try {
     const task = await api(`/v1/tasks/${encodeURIComponent(id)}`);
     selectedTask = id;
     selectedTaskData = task;
     $("#task-report").textContent = formatJson(task);
+    $("#task-summary").innerHTML = reportSummaryHtml(task);
+    $("#task-summary").classList.remove("hidden");
     $("#create-fix").classList.toggle("hidden", !(task.report && task.pull_request));
     const feedbackReady = task.state === "SUCCESS" && task.report;
     $("#feedback-panel").classList.toggle("hidden", !feedbackReady);
