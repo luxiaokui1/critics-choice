@@ -41,7 +41,6 @@ cost?
 | `multi-llm-no-critic` | Lead + Security + Correctness/Reliability agents, scanners, no Critic | several |
 | `full-agentic` | as above plus the Critic agent | several (5 or more) |
 
-### What this project adds
 
 | file | what it does |
 |---|---|
