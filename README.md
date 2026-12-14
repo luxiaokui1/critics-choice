@@ -31,14 +31,6 @@ cost?
 
 ---
 
-## What is in this repository
-
-### The agent runtime
-
-The agent runtime, web console, review checklists and tests (`evoagent/`, `web/`,
-`skills/`, `tests/`, the Docker files and the scripts not listed below) are adapted from an
-open-source tutorial (see [Attribution](#attribution)). The first git commit holds that code
-as received, so `git diff <first-commit>` shows every change made in this project.
 
 Review configurations ("arms") defined in `evoagent/evaluation_v2.py`:
 
