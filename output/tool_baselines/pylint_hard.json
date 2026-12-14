@@ -1,0 +1,1618 @@
+{
+ "case_results": [
+  {
+   "id": "hard-001",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W1514",
+     "path": "services/orders.py",
+     "line": 66,
+     "test": "unspecified-encoding"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 57,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 63,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 64,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 73,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-002",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 57,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 58,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 62,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 65,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 66,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-003",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 57,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 61,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 68,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-004",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 58,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 60,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 63,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 65,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 68,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-005",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0718",
+     "path": "workers/sync.py",
+     "line": 67,
+     "test": "broad-exception-caught"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 69,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 72,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 73,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 74,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-006",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 59,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 65,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-007",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 58,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 64,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 65,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-008",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W1514",
+     "path": "jobs/exporter.py",
+     "line": 64,
+     "test": "unspecified-encoding"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 60,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 61,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 68,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-009",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 61,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 62,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-010",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 60,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 61,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 67,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-011",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 58,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 61,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 68,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 69,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 70,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-012",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 66,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 57,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 58,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 63,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 65,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 69,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-013",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W1514",
+     "path": "jobs/exporter.py",
+     "line": 63,
+     "test": "unspecified-encoding"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 57,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 68,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 71,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-014",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 57,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 58,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 61,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 63,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 69,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-015",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 58,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 65,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 73,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-016",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 57,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 62,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-017",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 65,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 64,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 70,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 71,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 72,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-018",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 57,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 58,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 74,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-019",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 60,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 68,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 70,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-020",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0123",
+     "path": "workers/sync.py",
+     "line": 62,
+     "test": "eval-used"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 57,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 62,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 69,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 70,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 73,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-021",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W1514",
+     "path": "services/orders.py",
+     "line": 63,
+     "test": "unspecified-encoding"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 58,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 65,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 68,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-022",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 64,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 69,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 70,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-023",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 59,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 60,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 69,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-024",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 57,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 60,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 64,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 65,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-025",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 58,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 61,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 62,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 66,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-026",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 60,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 63,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 65,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 70,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-027",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 59,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 60,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 64,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 70,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-028",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 65,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 69,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-029",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W1201",
+     "path": "billing/payments.py",
+     "line": 66,
+     "test": "logging-not-lazy"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 62,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 70,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 71,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-030",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 59,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 65,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 66,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-031",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 57,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 61,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 66,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-032",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 58,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 61,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-033",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 57,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 62,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 65,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 66,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-034",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 58,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 69,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-035",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 59,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 60,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 62,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 64,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 66,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-036",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 67,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 68,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-037",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 57,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 63,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 72,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-038",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 61,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 67,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 68,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-039",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 64,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 63,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 65,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-040",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0123",
+     "path": "workers/sync.py",
+     "line": 61,
+     "test": "eval-used"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 61,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 62,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 63,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-041",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 58,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 63,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 67,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 70,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-042",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W1514",
+     "path": "api/accounts.py",
+     "line": 66,
+     "test": "unspecified-encoding"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 62,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 63,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 68,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 69,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-043",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 58,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 60,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-044",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 57,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 59,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-045",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 57,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 59,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 61,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-046",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 60,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 68,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-047",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W1201",
+     "path": "api/accounts.py",
+     "line": 67,
+     "test": "logging-not-lazy"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 60,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 68,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-048",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 65,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 67,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 68,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-049",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 57,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 66,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 67,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-050",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 61,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 64,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 68,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 69,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-051",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 67,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 68,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 71,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-052",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 57,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 66,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 68,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-053",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 58,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 59,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 64,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 66,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-054",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 63,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 64,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 68,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 69,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-055",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 62,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 63,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-056",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 58,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "services/orders.py",
+     "line": 62,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-057",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 60,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 61,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 63,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 67,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "api/accounts.py",
+     "line": 70,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-058",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 60,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "jobs/exporter.py",
+     "line": 61,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-059",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 60,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 61,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 67,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "billing/payments.py",
+     "line": 71,
+     "test": "unused-variable"
+    }
+   ]
+  },
+  {
+   "id": "hard-060",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 57,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 63,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 67,
+     "test": "unused-variable"
+    },
+    {
+     "identity": "RULE:W0612",
+     "path": "workers/sync.py",
+     "line": 69,
+     "test": "unused-variable"
+    }
+   ]
+  }
+ ]
+}

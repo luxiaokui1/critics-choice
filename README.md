@@ -1,21 +1,18 @@
-# Critic's Choice: does a Critic agent make an LLM code reviewer better?
+# Critic's Choice: does a multi-agent LLM code reviewer beat standard code scanners?
 
 CSYE 7380 final project (Northeastern University), team "Critic's Choice" (solo).
 
-Critic's Choice takes an existing multi-agent pull-request reviewer (EvoAgent, see
-[Attribution](#attribution)) and tests its central claim with real language models.
-EvoAgent reviews a unified `git diff` with a Lead agent, two worker agents (Security,
-Correctness/Reliability) and a Critic agent that challenges every finding before it is
-reported. Its tutorial reports that this design raises F1 from 81.4% to 92.5% over
-simpler configurations. Those numbers come from
-`evoagent/evaluation_experiments.py::ControlledExperimentClient`, whose docstring reads
-*"Deterministic orchestration client; it is explicitly not an LLM"*. In other words, the
-published comparison never called a model. This project re-runs the comparison with real
-LLMs, adds harder test cases and controls, and exposes the reviewer as an MCP server.
+AI Code Reviewer reviews a unified `git diff` with a Lead agent, two worker agents
+(Security, Correctness/Reliability) and a Critic agent that challenges every finding before
+it is reported. This project measures, with real language models, whether that design pays
+off. It compares the agent team with a single LLM call, a 14-rule scanner and four standard
+code scanners (Bandit, Semgrep, Ruff, Pylint) on labelled PR diffs, adds a harder test set
+and controls, and exposes the reviewer as an MCP server.
 
 **Research question.** On the same labelled PR diffs, with the same model and the same
 budget, does a multi-agent reviewer with a Critic find more real bugs and raise fewer false
-alarms than a single LLM call, and at what token cost?
+alarms than standard scanners, a 14-rule scanner or a single LLM call, and at what token
+cost?
 
 ---
 
@@ -29,19 +26,19 @@ alarms than a single LLM call, and at what token cost?
 6. [Data sources](#data-sources)
 7. [Results](#results)
 8. [Course concept map](#course-concept-map)
-9. [EvoAgent web console](#evoagent-web-console)
+9. [AI Code Reviewer web console](#ai-code-reviewer-web-console)
 10. [Attribution](#attribution)
 
 ---
 
 ## What is in this repository
 
-### The base system (third-party code)
+### The agent runtime
 
-Everything under `evoagent/`, `web/`, `skills/`, `tests/`, the `Dockerfile`,
-`docker-compose.yml`, `.env.example` and the scripts not listed below come from the
-EvoAgent tutorial. The first git commit of this repository is that code, unmodified, so
-`git diff <first-commit>` shows exactly what this project changed.
+The agent runtime, web console, review checklists and tests (`evoagent/`, `web/`,
+`skills/`, `tests/`, the Docker files and the scripts not listed below) are adapted from an
+open-source tutorial (see [Attribution](#attribution)). The first git commit holds that code
+as received, so `git diff <first-commit>` shows every change made in this project.
 
 Review configurations ("arms") defined in `evoagent/evaluation_v2.py`:
 
@@ -60,6 +57,7 @@ Review configurations ("arms") defined in `evoagent/evaluation_v2.py`:
 | `evoagent/course_extensions.py` | Three new arms. `single-llm-anchored`: the prompt also lists every added line with its path and new-file line number (added after diagnosing that the model miscounts hunk offsets). `single-llm-rag`: the `skills/*/SKILL.md` review checklists are split into sections, embedded (`gemini-embedding-001`, cached on disk), and the most similar sections are retrieved into the single reviewer's prompt. `single-llm-vote5`: self-consistency, the single reviewer is sampled 5 times at temperature 0.7 and a finding is kept only if a majority report it. |
 | `scripts/make_hard_set.py` | Generates `evaluation_data/pr_diff_hard_60.jsonl`: 60 harder cases (30 with one bug, 30 clean) using the same 21 bug types, hidden among 15-30 benign added lines in a realistic module. Clean cases contain a safe look-alike (parameterised SQL, secret read from the environment, ...) that tempts false alarms. Deterministic (seed 7380). |
 | `scripts/analyze_results.py` | Strict matching (file, line within 2, and CWE must match), CWE-family matching (MITRE CWE-1000 hierarchy, `evaluation_data/cwe_hierarchy_1000.json`) and lenient matching (file and line only), a chance floor (random added lines), 95% bootstrap confidence intervals over cases, paired bootstrap of each arm minus `single-llm`, false-alarm rate on clean cases, tokens per case, a `rules-only` baseline, and a shuffled-label control that must drop to about zero if the scoring is sound. |
+| `scripts/run_tool_baselines.py` | Runs four standard code scanners as baselines: Bandit, Semgrep (default and broad rule packs), Ruff and Pylint. Each scans the post-change files; only findings on added lines are kept, and they are scored with the same functions as the LLM arms (family F1 for the tools that report a CWE, location-only F1 for all four), with the paired difference full-agentic minus tool. Writes `output/tool_baselines/`. Tool versions are pinned in `requirements-baselines.txt`. |
 | `scripts/make_figures.py` | Draws the result figures from the `summary.json` files. |
 | `scripts/train_triage_mlp.py` | A small PyTorch MLP (Linear/ReLU layers, `BCEWithLogitsLoss`, Adam) on embeddings of the added lines, asking whether a cheap model can decide which diffs deserve the expensive multi-agent review. Trained on the easy set, tested on the hard set, with a logistic-regression baseline, a shuffled-label control and grouped 5-fold cross-validation. |
 | `mcp_server.py` | MCP server exposing three tools: `review_diff(diff, mode)` with modes `rules` (no LLM), `single` and `agentic`; `list_review_skills()`; `read_review_skill(name)`. Follows the course MCP lecture pattern (`from mcp.server.mcpserver import MCPServer`, `@mcp.tool()`). |
@@ -81,16 +79,16 @@ Changes to the original code (all marked with comments in the source):
 ### Layout
 
 ```text
-evoagent/              reviewer, agents, web console, evaluation code (base system + changes above)
+evoagent/              reviewer, agents, web console, evaluation code (agent runtime + changes above)
 evoagent/course_extensions.py   RAG and self-consistency arms (new)
 mcp_server.py          MCP server (new)
-scripts/               benchmark, analysis, MLP, hard-set generator (new) + original experiment scripts
+scripts/               benchmark, analysis, tool baselines, MLP, hard-set generator (new) + original experiment scripts
 colab/                 vLLM serving + benchmark launcher for Colab (new)
-evaluation_data/       pr_diff_100.jsonl (tutorial), pr_diff_hard_60.jsonl (generated here)
+evaluation_data/       pr_diff_100.jsonl (easy set), pr_diff_hard_60.jsonl (generated here)
 skills/                9 review checklists (SKILL.md) used by the agents and by the RAG arm
 web/                   web console front end
 tests/                 unit tests
-output/                benchmark outputs, embedding cache, MLP results
+output/                benchmark outputs, tool-baseline results, embedding cache, MLP results
 docs/DEMO.md           3-minute live-demo script
 ```
 
@@ -262,7 +260,15 @@ offline in under a minute on a CPU, otherwise it needs `GEMINI_API_KEY`):
 python scripts/train_triage_mlp.py      # prints a table, writes output/triage_mlp.json
 ```
 
-**5. The tutorial's original (simulated) experiments**, for comparison. This uses
+**5. Standard scanners as baselines** (no API calls; Semgrep downloads its rule packs, so it
+needs network access; takes a few minutes):
+
+```bash
+python -m pip install -r requirements-baselines.txt     # bandit, semgrep, ruff, pylint
+python scripts/run_tool_baselines.py                     # writes output/tool_baselines/RESULTS.md and summary.json
+```
+
+**6. The original simulated experiments**, for comparison. This uses
 `ControlledExperimentClient`, not a model:
 
 ```bash
@@ -273,15 +279,15 @@ python scripts/run_controlled_experiments.py --output output/controlled_experime
 
 ## Data sources
 
-* `evaluation_data/pr_diff_100.jsonl`: from the EvoAgent tutorial (see
-  [Attribution](#attribution)). 100 synthetic unified diffs of 4-9 lines, each changing a
+* `evaluation_data/pr_diff_100.jsonl`: the easy set, from the same open-source
+  tutorial (see [Attribution](#attribution)). 100 synthetic unified diffs of 4-9 lines, each changing a
   small function; 40 contain exactly one bug and 60 are clean; 21 bug types (e.g.
   `SEC-EVAL`, `SEC-SQL-CONCAT`, `SEC-HARDCODED-SECRET`, `REL-EMPTY-EXCEPT`,
   `REL-NAIVE-DATETIME`), each labelled with file, line range, rule id, CWE and severity.
 * `evaluation_data/pr_diff_hard_60.jsonl`: generated by this project with
   `scripts/make_hard_set.py` (same 21 bug types and label schema; labels are computed from
   the generated file and checked with the project's own `validate_case`).
-* `skills/*/SKILL.md`: the review checklists shipped with EvoAgent; used as the RAG
+* `skills/*/SKILL.md`: the review checklists shipped with the agent runtime; used as the RAG
   knowledge base.
 * No real repositories or personal data are used.
 
@@ -297,10 +303,10 @@ the paired comparisons and `COMPLETED_ONLY.md` the check on reviews that every a
 
 **Main metric: family F1.** A finding counts if it is in the right file, within 2 lines, and its CWE is
 the true one, more specific, or a non-Pillar parent in MITRE CWE-1000. Strict (exact CWE) and lenient
-(location only) are also reported. Lenient is not used as the main metric: on the tutorial set a diff
+(location only) are also reported. Lenient is not used as the main metric: on the easy set a diff
 adds 1.4 lines on average, so two random lines already score lenient F1 0.45.
 
-| arm | 14B tutorial | 14B hard | 72B tutorial | 72B hard | tokens/review, hard (14B / 72B) |
+| arm | 14B easy | 14B hard | 72B easy | 72B hard | tokens/review, hard (14B / 72B) |
 |---|---|---|---|---|---|
 | chance floor (2 random added lines) | 0.09 [0.04, 0.15] | 0.07 [0.01, 0.12] | 0.09 [0.04, 0.15] | 0.07 [0.01, 0.12] | 0 / 0 |
 | rules-only (14 rules, no LLM) | 0.82 [0.72, 0.91] | 0.73 [0.57, 0.86] | 0.82 [0.72, 0.91] | 0.73 [0.57, 0.86] | 0 / 0 |
@@ -313,9 +319,35 @@ adds 1.4 lines on average, so two random lines already score lenient F1 0.45.
 | `full-agentic` | 0.49 [0.38, 0.60] | 0.35 [0.22, 0.49] | 0.41 [0.30, 0.52] | 0.37 [0.21, 0.52] | 17,679 / 12,605 |
 
 Paired bootstrap, family F1 (95% CI): full-agentic minus rules-only is -0.33 [-0.43, -0.23] and
--0.39 [-0.47, -0.28] with 14B, -0.41 [-0.52, -0.31] and -0.37 [-0.50, -0.22] with 72B (tutorial, hard).
+-0.39 [-0.47, -0.28] with 14B, -0.41 [-0.52, -0.31] and -0.37 [-0.50, -0.22] with 72B (easy, hard).
 The Critic (full-agentic minus multi-llm-no-critic) is never significant: +0.03, +0.02, +0.00, -0.04,
 every CI includes 0. The shuffled-label control stays at or below 0.04 for every arm.
+
+**Standard scanners** (`scripts/run_tool_baselines.py`, full tables in
+`output/tool_baselines/RESULTS.md`). Bandit 1.9.4 and Semgrep 1.157 report CWEs, so they are
+scored with family F1 like the LLM arms:
+
+| design | easy | hard | clean flagged, hard |
+|---|---|---|---|
+| Bandit (all severities) | 0.37 [0.21, 0.52] | 0.44 [0.24, 0.61] | 7% |
+| Semgrep (`p/python` + `p/security-audit`) | 0.38 [0.21, 0.54] | 0.49 [0.31, 0.64] | 3% |
+| Semgrep, broad rule packs | 0.47 [0.30, 0.62] | 0.46 [0.29, 0.61] | 13% |
+| full-agentic, 14B / 72B | 0.49 / 0.41 | 0.35 / 0.37 | 67% / 17% |
+
+Full-agentic minus Bandit is +0.12, +0.04 (easy) and -0.09, -0.07 (hard) for 14B / 72B;
+minus Semgrep +0.11, +0.03 and -0.14, -0.12. All 8 paired CIs include 0, so the agent team
+ties both tools while spending 12,000-18,000 tokens per review. Both tools check security
+only and miss every reliability bug type (`REL-*`).
+
+Ruff 0.17.7 (`S,B,BLE,E722,T20,DTZ,ASYNC`) and Pylint 4.2 report their own rule codes, not
+CWEs, so all four tools are also compared on location only (same file, line within 2).
+There Ruff scores 0.66 / 0.76 (easy / hard) and beats full-agentic in three of four
+comparisons (72B easy -0.22 [-0.37, -0.06]; hard -0.38 [-0.53, -0.22] with 14B and
+-0.30 [-0.47, -0.13] with 72B); Bandit also beats it on the hard set (-0.29 and -0.22).
+Pylint flags every clean case (on the hard set 199 of its 209 hits on added lines are
+`unused-variable`, an artefact of the synthetic code), so its row is not meaningful.
+The 14-rule scanner scores above every tool, but the test sets were built from the same 21
+bug types it checks, which favours it.
 
 Why one LLM call scores low: given only the diff it gets line numbers wrong (on 8 hard buggy diffs,
 15 of 17 findings named an unchanged line and were discarded). With the line numbers supplied
@@ -328,11 +360,11 @@ Caveat: 72B multi-agent reviews ran out of the shared token budget mid-answer in
 (scored as no findings). On the reviews every arm completed, rules-only still scores 0.90 / 0.76 and
 full-agentic 0.45 / 0.44.
 
-Triage MLP (`scripts/train_triage_mlp.py`, 5 seeds): trained on the tutorial set, tested on the hard
+Triage MLP (`scripts/train_triage_mlp.py`, 5 seeds): trained on the easy set, tested on the hard
 set, accuracy 0.50 (it flags nothing); shuffled labels 0.51; grouped 5-fold CV AUROC 0.95 inside the
-tutorial set and 0.27 inside the hard set.
+easy set and 0.27 inside the hard set.
 
-Gemini 3.5 Flash-Lite (free tier, one arm before the daily quota ran out): single-llm on the tutorial
+Gemini 3.5 Flash-Lite (free tier, one arm before the daily quota ran out): single-llm on the easy
 set, strict F1 0.40.
 
 ---
@@ -352,10 +384,9 @@ set, strict F1 0.40.
 
 ---
 
-## EvoAgent web console
+## AI Code Reviewer web console
 
-The base system also ships a web console and JSON API (the original README documents them
-for PowerShell; the essentials are below for bash). Every review in the console runs the
+The reviewer also has a web console and a JSON API (the essentials for bash are below). Every review in the console runs the
 agentic pipeline, so **a model must be configured**: without one, `POST /v1/reviews`
 returns HTTP 500 with `"detail": "agentic review requires a configured model"`, while login,
 the dashboard, the skills list and `/health` still work.
@@ -411,9 +442,9 @@ Main endpoints:
 | `POST` | `/webhooks/github` | GitHub `pull_request` webhook (HMAC-SHA256 signed with `EVOAGENT_GITHUB_WEBHOOK_SECRET`) |
 | `GET` | `/metrics` | Prometheus metrics |
 
-The base system also supports GitHub webhooks and PR comments, prompt/skill evolution with
+The runtime also supports GitHub webhooks and PR comments, prompt/skill evolution with
 evaluation gates, PostgreSQL/Redis (`docker compose up`), and automatic fix branches; these
-are unchanged from the tutorial and were not used in the experiments.
+were not changed and were not used in the experiments.
 
 Architecture of one agentic review:
 

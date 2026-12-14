@@ -1,0 +1,477 @@
+{
+ "case_results": [
+  {
+   "id": "hard-001",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-002",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-003",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-004",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-005",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:S110",
+     "path": "workers/sync.py",
+     "line": 67,
+     "test": "S110"
+    },
+    {
+     "identity": "RULE:BLE001",
+     "path": "workers/sync.py",
+     "line": 67,
+     "test": "BLE001"
+    }
+   ]
+  },
+  {
+   "id": "hard-006",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:T201",
+     "path": "services/orders.py",
+     "line": 64,
+     "test": "T201"
+    }
+   ]
+  },
+  {
+   "id": "hard-007",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-008",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-009",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:S101",
+     "path": "billing/payments.py",
+     "line": 65,
+     "test": "S101"
+    }
+   ]
+  },
+  {
+   "id": "hard-010",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:S602",
+     "path": "workers/sync.py",
+     "line": 65,
+     "test": "S602"
+    }
+   ]
+  },
+  {
+   "id": "hard-011",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-012",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-013",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-014",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:S608",
+     "path": "billing/payments.py",
+     "line": 61,
+     "test": "S608"
+    }
+   ]
+  },
+  {
+   "id": "hard-015",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-016",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-017",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:ASYNC210",
+     "path": "api/accounts.py",
+     "line": 65,
+     "test": "ASYNC210"
+    }
+   ]
+  },
+  {
+   "id": "hard-018",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-019",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-020",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:S307",
+     "path": "workers/sync.py",
+     "line": 62,
+     "test": "S307"
+    }
+   ]
+  },
+  {
+   "id": "hard-021",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:S306",
+     "path": "services/orders.py",
+     "line": 62,
+     "test": "S306"
+    }
+   ]
+  },
+  {
+   "id": "hard-022",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-023",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:S301",
+     "path": "jobs/exporter.py",
+     "line": 63,
+     "test": "S301"
+    }
+   ]
+  },
+  {
+   "id": "hard-024",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-025",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-026",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-027",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-028",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-029",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-030",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-031",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-032",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:S608",
+     "path": "api/accounts.py",
+     "line": 61,
+     "test": "S608"
+    }
+   ]
+  },
+  {
+   "id": "hard-033",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-034",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-035",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-036",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:S602",
+     "path": "services/orders.py",
+     "line": 66,
+     "test": "S602"
+    }
+   ]
+  },
+  {
+   "id": "hard-037",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:S608",
+     "path": "api/accounts.py",
+     "line": 63,
+     "test": "S608"
+    }
+   ]
+  },
+  {
+   "id": "hard-038",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-039",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-040",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:S307",
+     "path": "workers/sync.py",
+     "line": 61,
+     "test": "S307"
+    }
+   ]
+  },
+  {
+   "id": "hard-041",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-042",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:S306",
+     "path": "api/accounts.py",
+     "line": 65,
+     "test": "S306"
+    }
+   ]
+  },
+  {
+   "id": "hard-043",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-044",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:T201",
+     "path": "billing/payments.py",
+     "line": 63,
+     "test": "T201"
+    }
+   ]
+  },
+  {
+   "id": "hard-045",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-046",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:S101",
+     "path": "services/orders.py",
+     "line": 62,
+     "test": "S101"
+    }
+   ]
+  },
+  {
+   "id": "hard-047",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-048",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:S603",
+     "path": "jobs/exporter.py",
+     "line": 64,
+     "test": "S603"
+    },
+    {
+     "identity": "RULE:S607",
+     "path": "jobs/exporter.py",
+     "line": 64,
+     "test": "S607"
+    }
+   ]
+  },
+  {
+   "id": "hard-049",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:DTZ005",
+     "path": "billing/payments.py",
+     "line": 62,
+     "test": "DTZ005"
+    }
+   ]
+  },
+  {
+   "id": "hard-050",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-051",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-052",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-053",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:S324",
+     "path": "jobs/exporter.py",
+     "line": 66,
+     "test": "S324"
+    }
+   ]
+  },
+  {
+   "id": "hard-054",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:S506",
+     "path": "billing/payments.py",
+     "line": 63,
+     "test": "S506"
+    }
+   ]
+  },
+  {
+   "id": "hard-055",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:S506",
+     "path": "workers/sync.py",
+     "line": 62,
+     "test": "S506"
+    }
+   ]
+  },
+  {
+   "id": "hard-056",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-057",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:S311",
+     "path": "api/accounts.py",
+     "line": 67,
+     "test": "S311"
+    }
+   ]
+  },
+  {
+   "id": "hard-058",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "RULE:S301",
+     "path": "jobs/exporter.py",
+     "line": 64,
+     "test": "S301"
+    }
+   ]
+  },
+  {
+   "id": "hard-059",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-060",
+   "error": null,
+   "predictions": []
+  }
+ ]
+}

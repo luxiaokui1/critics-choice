@@ -1,0 +1,8 @@
+# Standard code scanners used as baselines by scripts/run_tool_baselines.py.
+# Install in a separate virtual environment if they conflict with the main one:
+#   python -m pip install -r requirements-baselines.txt
+bandit==1.9.4
+semgrep==1.157.0
+ruff==0.17.7
+pylint==4.2.0
+astroid==4.4.1

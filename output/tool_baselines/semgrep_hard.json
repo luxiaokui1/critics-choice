@@ -1,0 +1,406 @@
+{
+ "case_results": [
+  {
+   "id": "hard-001",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-002",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "CWE-22",
+     "path": "api/accounts.py",
+     "line": 65,
+     "test": "path-traversal-open"
+    }
+   ]
+  },
+  {
+   "id": "hard-003",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-004",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-005",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-006",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-007",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-008",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-009",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-010",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "CWE-78",
+     "path": "workers/sync.py",
+     "line": 65,
+     "test": "subprocess-shell-true"
+    }
+   ]
+  },
+  {
+   "id": "hard-011",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-012",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-013",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-014",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-015",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-016",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-017",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-018",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-019",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-020",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "CWE-95",
+     "path": "workers/sync.py",
+     "line": 62,
+     "test": "eval-detected"
+    }
+   ]
+  },
+  {
+   "id": "hard-021",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-022",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "CWE-614",
+     "path": "api/accounts.py",
+     "line": 63,
+     "test": "secure-set-cookie"
+    }
+   ]
+  },
+  {
+   "id": "hard-023",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "CWE-502",
+     "path": "jobs/exporter.py",
+     "line": 63,
+     "test": "avoid-pickle"
+    }
+   ]
+  },
+  {
+   "id": "hard-024",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-025",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-026",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-027",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-028",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-029",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-030",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-031",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "CWE-22",
+     "path": "services/orders.py",
+     "line": 61,
+     "test": "path-traversal-open"
+    }
+   ]
+  },
+  {
+   "id": "hard-032",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-033",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-034",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-035",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-036",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "CWE-78",
+     "path": "services/orders.py",
+     "line": 66,
+     "test": "subprocess-shell-true"
+    }
+   ]
+  },
+  {
+   "id": "hard-037",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-038",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-039",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-040",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "CWE-95",
+     "path": "workers/sync.py",
+     "line": 61,
+     "test": "eval-detected"
+    }
+   ]
+  },
+  {
+   "id": "hard-041",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-042",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-043",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-044",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-045",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-046",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-047",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-048",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-049",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-050",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-051",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-052",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-053",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "CWE-327",
+     "path": "jobs/exporter.py",
+     "line": 66,
+     "test": "insecure-hash-algorithm-md5"
+    },
+    {
+     "identity": "CWE-327",
+     "path": "jobs/exporter.py",
+     "line": 66,
+     "test": "md5-used-as-password"
+    }
+   ]
+  },
+  {
+   "id": "hard-054",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "CWE-502",
+     "path": "billing/payments.py",
+     "line": 63,
+     "test": "avoid-insecure-deserialization"
+    },
+    {
+     "identity": "CWE-502",
+     "path": "billing/payments.py",
+     "line": 63,
+     "test": "avoid-pyyaml-load"
+    }
+   ]
+  },
+  {
+   "id": "hard-055",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "CWE-502",
+     "path": "workers/sync.py",
+     "line": 62,
+     "test": "avoid-insecure-deserialization"
+    },
+    {
+     "identity": "CWE-502",
+     "path": "workers/sync.py",
+     "line": 62,
+     "test": "avoid-pyyaml-load"
+    }
+   ]
+  },
+  {
+   "id": "hard-056",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-057",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-058",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "CWE-502",
+     "path": "jobs/exporter.py",
+     "line": 64,
+     "test": "avoid-pickle"
+    }
+   ]
+  },
+  {
+   "id": "hard-059",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "hard-060",
+   "error": null,
+   "predictions": []
+  }
+ ]
+}

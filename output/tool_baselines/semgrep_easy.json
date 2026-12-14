@@ -1,0 +1,588 @@
+{
+ "case_results": [
+  {
+   "id": "pr-0001",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "CWE-95",
+     "path": "src/change_01.py",
+     "line": 3,
+     "test": "eval-detected"
+    }
+   ]
+  },
+  {
+   "id": "pr-0002",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0003",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0004",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0005",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "CWE-327",
+     "path": "src/clean_01.py",
+     "line": 3,
+     "test": "insecure-hash-algorithm-md5"
+    }
+   ]
+  },
+  {
+   "id": "pr-0006",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0007",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0008",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0009",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0010",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0011",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "CWE-95",
+     "path": "src/change_02.py",
+     "line": 3,
+     "test": "eval-detected"
+    }
+   ]
+  },
+  {
+   "id": "pr-0012",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0013",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0014",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0015",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "CWE-327",
+     "path": "src/clean_02.py",
+     "line": 3,
+     "test": "insecure-hash-algorithm-md5"
+    }
+   ]
+  },
+  {
+   "id": "pr-0016",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0017",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0018",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0019",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0020",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0021",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "CWE-95",
+     "path": "src/change_03.py",
+     "line": 3,
+     "test": "eval-detected"
+    }
+   ]
+  },
+  {
+   "id": "pr-0022",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0023",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0024",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0025",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0026",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0027",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0028",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0029",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0030",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0031",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "CWE-95",
+     "path": "src/change_04.py",
+     "line": 3,
+     "test": "eval-detected"
+    }
+   ]
+  },
+  {
+   "id": "pr-0032",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0033",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0034",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0035",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0036",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0037",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0038",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0039",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0040",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0041",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "CWE-78",
+     "path": "src/change_05.py",
+     "line": 3,
+     "test": "subprocess-shell-true"
+    }
+   ]
+  },
+  {
+   "id": "pr-0042",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0043",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0044",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0045",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0046",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0047",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0048",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0049",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0050",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0051",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "CWE-78",
+     "path": "src/change_06.py",
+     "line": 3,
+     "test": "subprocess-shell-true"
+    }
+   ]
+  },
+  {
+   "id": "pr-0052",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0053",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0054",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0055",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0056",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0057",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0058",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0059",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0060",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0061",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "CWE-78",
+     "path": "src/change_07.py",
+     "line": 3,
+     "test": "subprocess-shell-true"
+    }
+   ]
+  },
+  {
+   "id": "pr-0062",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0063",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0064",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0065",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0066",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0067",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0068",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0069",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0070",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0071",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "CWE-78",
+     "path": "src/change_08.py",
+     "line": 3,
+     "test": "subprocess-shell-true"
+    }
+   ]
+  },
+  {
+   "id": "pr-0072",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0073",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0074",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0075",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0076",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0077",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0078",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0079",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0080",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0081",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0082",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "CWE-502",
+     "path": "src/change_19.py",
+     "line": 3,
+     "test": "avoid-pickle"
+    }
+   ]
+  },
+  {
+   "id": "pr-0083",
+   "error": null,
+   "predictions": [
+    {
+     "identity": "CWE-327",
+     "path": "src/change_29.py",
+     "line": 3,
+     "test": "insecure-hash-algorithm-md5"
+    }
+   ]
+  },
+  {
+   "id": "pr-0084",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0085",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0086",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0087",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0088",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0089",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0090",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0091",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0092",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0093",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0094",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0095",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0096",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0097",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0098",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0099",
+   "error": null,
+   "predictions": []
+  },
+  {
+   "id": "pr-0100",
+   "error": null,
+   "predictions": []
+  }
+ ]
+}
