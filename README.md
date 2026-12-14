@@ -32,7 +32,7 @@ cost?
 ---
 
 
-Review configurations ("arms") defined in `evoagent/evaluation_v2.py`:
+
 
 | arm | what runs | LLM calls per case |
 |---|---|---|
