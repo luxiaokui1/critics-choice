@@ -14,6 +14,10 @@ budget, does a multi-agent reviewer with a Critic find more real bugs and raise 
 alarms than standard scanners, a 14-rule scanner or a single LLM call, and at what token
 cost?
 
+The reviewer runs inside a [review harness](#the-review-harness) (staged workflow,
+checkpoints, per-agent budgets, tool checks, finding gates and a full trace), and every
+design gets the same token budget, so the comparisons change only the reviewer design.
+
 ---
 
 ## Contents
@@ -23,16 +27,38 @@ cost?
 3. [Quick demo (no API key)](#quick-demo-no-api-key)
 4. [Models and API keys](#models-and-api-keys)
 5. [Reproducing the experiments](#reproducing-the-experiments)
-6. [Data sources](#data-sources)
-7. [Results](#results)
-8. [Course concept map](#course-concept-map)
-9. [AI Code Reviewer web console](#ai-code-reviewer-web-console)
-10. [Attribution](#attribution)
+6. [Results](#results)
+7. [Course concept map](#course-concept-map)
+8. [AI Code Reviewer web console](#ai-code-reviewer-web-console)
+9. [Attribution](#attribution)
 
 ---
 
+## What is in this repository
 
+### The review harness
 
+The reviewer runs as a controlled program, not a free-running chat. Two layers do this:
+
+| part | where | what it controls |
+|---|---|---|
+| Staged workflow | `ReviewHarness` in `evoagent/harness.py` (web console and API) | A review moves through three stages, planning (parse and check the diff), executing (the reviewers) and reviewing (rank findings, score risk, write the report), and only along allowed state transitions (`PENDING -> PLANNING -> EXECUTING -> REVIEWING -> SUCCESS`, or `FAILED` / `CANCELLED`). |
+| Checkpoints and resume | `AgentRuntime` in `evoagent/runtime.py`, `TaskStore` | Each finished stage is saved as a checkpoint; a crashed or restarted review resumes from the last completed stage instead of starting over. |
+| Limits and retries | `AgentRuntime` | A step limit and a wall-clock timeout per review, a fixed number of retries per stage, and cancellation at any point. |
+| Per-agent budgets | `BoundedRole` in `evoagent/agentic_core.py` | The Lead, the two workers and the Critic each get their own token, time and step budget; an agent that runs out stops with `budget_exhausted` instead of looping. |
+| Tool protocol | `ToolRegistry` / `AgentTool` in `evoagent/runtime.py` | Agents can call only registered tools, and every call is checked against the tool's argument schema. |
+| Finding gates | `evoagent/gates.py` | Format, evidence, confidence and release checks before a finding reaches the report. |
+| Trace | `TraceEvent`, the agent ledger, `evoagent/telemetry.py` | Stage changes, tool calls, Critic decisions and token counts are logged, so each review can be audited afterwards. |
+
+Why it matters for the experiments: the benchmark (`evoagent/evaluation_v2.py`) gives every
+arm the same total budget of 12,000 tokens per review; in the multi-agent arms it is split
+evenly across the agent roles, and the per-agent budgets, tool checks and gates above apply.
+A comparison therefore changes only the reviewer design, and the recorded token counts are
+the cost column. The budget is also where the multi-agent design hit its limit: with
+Qwen2.5-72B, 23-28 reviews per set used up the budget before the Lead wrote its final answer
+(see [Results](#results)).
+
+### Review configurations
 
 | arm | what runs | LLM calls per case |
 |---|---|---|
@@ -41,6 +67,7 @@ cost?
 | `multi-llm-no-critic` | Lead + Security + Correctness/Reliability agents, scanners, no Critic | several |
 | `full-agentic` | as above plus the Critic agent | several (5 or more) |
 
+### Scripts and modules
 
 | file | what it does |
 |---|---|
